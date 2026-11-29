@@ -23,7 +23,7 @@ func NewDirectoryHttpServerFactory(f api.ICellFactory) (api.IHiveCell, error) {
 
 	// Need to know who to forward directory requests to.
 	dirSvc := f.GetCell(directory.DirectoryServiceCellType)
-	dirThingID := dirSvc.GetID()
+	dirThingID := "http:" + dirSvc.GetID()
 
 	httpServer, ok := f.GetCell(api.HttpServerCellType).(api.IHttpServer)
 	_ = ok

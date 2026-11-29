@@ -58,8 +58,9 @@ func decodeValue(bucketID string, storageKey string, raw []byte) (
 		// the stored data cannot be unmarshalled. This is unexpected!
 		// the caller should continue with the next record as the rest of the
 		// history might still be valid.
-		slog.Error("decodeValue, stored data cannot be unmarshalled",
-			"thingID", bucketID, "name", name, "err", err.Error())
+		err = fmt.Errorf("decodeValue: unmarshal error. thingID='%s', name='%s': %w",
+			bucketID, name, err)
+		slog.Info(err.Error())
 	}
 
 	value = msg.NewNotificationMessage(senderID, affType, bucketID, name, data)
@@ -148,8 +149,10 @@ func (svc *HistoryServiceImpl) AddValue(value *msg.NotificationMessage) error {
 	}
 	storageKey, data := encodeValue(value)
 
-	bucket := svc.bucketStore.GetBucket(value.ThingID)
-	err = bucket.Set(storageKey, data)
+	bucket, err := svc.bucketStore.GetBucket(value.ThingID)
+	if err == nil {
+		err = bucket.Set(storageKey, data)
+	}
 	_ = bucket.Close()
 	//if svc.onAddedValue != nil {
 	//	svc.onAddedValue(actionValue)
@@ -165,8 +168,10 @@ func (svc *HistoryServiceImpl) AddValue(value *msg.NotificationMessage) error {
 //	clientID is the owner that must match iteration requests
 //	thingID is the Thing whose data to iteration
 //	affName of affordance to filter on or "" for any value from the thing
-func (svc *HistoryServiceImpl) CreateCursor(clientID string, thingID string, affName string) (cursorKey string, err error) {
+func (svc *HistoryServiceImpl) CreateCursor(
+	clientID string, thingID string, affName string) (cursorKey string, err error) {
 
+	var cursor bucketstore.IBucketCursor
 	lifespan := svc.cursorLifespan
 
 	if thingID == "" {
@@ -174,8 +179,10 @@ func (svc *HistoryServiceImpl) CreateCursor(clientID string, thingID string, aff
 	}
 
 	slog.Info("GetCursor for bucket: ", "addr", thingID)
-	bucket := svc.bucketStore.GetBucket(thingID)
-	cursor, err := bucket.Cursor()
+	bucket, err := svc.bucketStore.GetBucket(thingID)
+	if err == nil {
+		cursor, err = bucket.Cursor()
+	}
 	//
 	if err != nil {
 		return "", err
@@ -474,7 +481,10 @@ func (svc *HistoryServiceImpl) ReadHistory(
 	if thingID == "" {
 		return nil, false, fmt.Errorf("missing thingID")
 	}
-	bucket := svc.bucketStore.GetBucket(thingID)
+	bucket, err := svc.bucketStore.GetBucket(thingID)
+	if err != nil {
+		return nil, false, err
+	}
 	cursor, err := bucket.Cursor()
 	if err != nil {
 		return nil, false, err

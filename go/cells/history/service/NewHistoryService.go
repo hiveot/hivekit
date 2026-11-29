@@ -11,8 +11,8 @@ import (
 // Notifications and requests passed through this service are stored for later retrieval.
 //
 // A configuration can be created using: config.NewHistoryConfig(storeDirectory, backend)
-func NewHistoryService(config history.HistoryConfig) (history.IHistoryService, error) {
-	svc, err := internal.NewHistoryServiceImpl(config)
+func NewHistoryService(thingID string, config history.HistoryConfig) (history.IHistoryService, error) {
+	svc, err := internal.NewHistoryServiceImpl(thingID, config)
 	return svc, err
 }
 
@@ -23,6 +23,7 @@ func NewHistoryServiceFactory(
 	env := f.GetEnvironment()
 	storageDir := env.GetStorageDir(history.HistoryServiceCellType)
 	config := history.NewHistoryConfig(storageDir, "")
-	svc, err := NewHistoryService(config)
+	thingID := history.HistoryServiceCellType
+	svc, err := NewHistoryService(thingID, config)
 	return svc, err
 }

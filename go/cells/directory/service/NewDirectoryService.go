@@ -14,7 +14,7 @@ import (
 // from local services and RC devices that are reachable via these servers.
 // When updating these TD's the servers are invoked to update the forms.
 //
-//	thingID is the instance ID of the directory server. Use "" for default hiveot:directory.
+//	thingID is the instance ID of the directory server. Use "" for default directory.
 //	location is the location where the service stores its data. Use "" for testing with an in-memory store.
 //	addForms hook to provide available transport servers. nil to ignore.
 func NewDirectoryService(
@@ -31,7 +31,7 @@ func NewDirectoryServiceFactory(f api.ICellFactory, md *api.CellDefinition) (api
 	storageDir := env.GetStorageDir(directory.DirectoryServiceCellType)
 	env.CreateDir(storageDir, 0700)
 
-	thingID := ""
+	thingID := directory.DirectoryServiceCellType
 	svc, err := NewDirectoryService(thingID, storageDir, f.AddTDSecForms)
 	tdd := svc.GetTDD()
 	env.SetDirTD(tdd)

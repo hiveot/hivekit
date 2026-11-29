@@ -113,7 +113,8 @@ func (cursor *PebbleCursor) PrevN(steps uint) (docs map[string][]byte, itemsRema
 func (cursor *PebbleCursor) Release() {
 	err := cursor.iterator.Close()
 	if err != nil {
-		slog.Error("unexpected error releasing cursor", "err", err.Error())
+		err = fmt.Errorf("Release: unexpected error releasing cursor: %w", err)
+		slog.Error(err.Error())
 	}
 }
 

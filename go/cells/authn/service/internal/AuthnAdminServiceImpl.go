@@ -187,15 +187,13 @@ func (svc *AuthnAdminServiceImpl) UpdateProfile(senderID string, newProfile auth
 
 // Create a ready-to-use authentication service.
 //
-// This creates an admin user account if one doesnt exist
 // Call Start() to publish its TD.
 //
 //	authUserSvc user services including storage and session management
 //	createAdminAcct set to create a default admin user and token
 func NewAuthnAdminServiceImpl(
 	authnStore authn.IAuthnStore,
-	sessionManager *SessionManager,
-	createAdminAcct bool) (*AuthnAdminServiceImpl, error) {
+	sessionManager *SessionManager) (*AuthnAdminServiceImpl, error) {
 	var err error
 
 	slog.Info("NewAuthnServiceImpl: creating authn admin service")
@@ -209,18 +207,18 @@ func NewAuthnAdminServiceImpl(
 	// update the readable properties
 	svc.SetProperty(authn.AdminPropNrClients, authnStore.Count())
 
-	// ensure the administrator account exists
-	if createAdminAcct {
-		adminID := api.DefaultAdminUserID
-		_, err = svc.GetProfile(adminID)
-		if err != nil {
-			err = svc.AddClient(adminID, "Administrator", api.ClientRoleAdmin)
-		}
-		// create/refresh the administrator session token
-		validity := authn.AdminTokenValidityDays * 24 * time.Hour
-		adminToken, _, _ := svc.sessionManager.CreateToken(adminID, validity)
-		err = svc.sessionManager.SaveToken(adminID, adminToken)
-	}
+	// // ensure the administrator account exists
+	// if createAdminAcct {
+	// 	adminID := api.DefaultAdminUserID
+	// 	_, err = svc.GetProfile(adminID)
+	// 	if err != nil {
+	// 		err = svc.AddClient(adminID, "Administrator", api.ClientRoleAdmin)
+	// 	}
+	// 	// create/refresh the administrator client cert
+	// 	validity := authn.AdminTokenValidityDays * 24 * time.Hour
+	// 	adminToken, _, _ := svc.sessionManager.CreateToken(adminID, validity)
+	// 	err = svc.sessionManager.SaveToken(adminID, adminToken)
+	// }
 
 	var _ api.IHiveCell = svc            // interface check
 	var _ authn.IAuthnAdminService = svc // interface check

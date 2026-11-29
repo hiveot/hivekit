@@ -95,7 +95,7 @@ func Benchmark_bucket(b *testing.B) {
 			func(b *testing.B) {
 				for n := 0; n < b.N; n++ {
 
-					bucket := store.GetBucket(testBucketID)
+					bucket, _ := store.GetBucket(testBucketID)
 
 					for i := 0; i < v.nrSteps; i++ {
 						td := testData[i]
@@ -111,7 +111,7 @@ func Benchmark_bucket(b *testing.B) {
 			func(b *testing.B) {
 				for n := 0; n < b.N; n++ {
 
-					bucket := store.GetBucket(testBucketID)
+					bucket, _ := store.GetBucket(testBucketID)
 					docs := make(map[string][]byte)
 					for i := 0; i < v.nrSteps; i++ {
 						td := testData[i]
@@ -127,7 +127,7 @@ func Benchmark_bucket(b *testing.B) {
 		b.Run(fmt.Sprintf("Bucket.Get datasize=%d,;steps=%d", v.dataSize, v.nrSteps),
 			func(b *testing.B) {
 				for n := 0; n < b.N; n++ {
-					bucket := store.GetBucket(testBucketID)
+					bucket, _ := store.GetBucket(testBucketID)
 					for i := 0; i < v.nrSteps; i++ {
 						td := testData[i]
 						_, err := bucket.Get(td.key)
@@ -141,7 +141,7 @@ func Benchmark_bucket(b *testing.B) {
 		b.Run(fmt.Sprintf("Bucket.GetMultiple datasize=%d,;steps=%d", v.dataSize, v.nrSteps),
 			func(b *testing.B) {
 				for n := 0; n < b.N; n++ {
-					bucket := store.GetBucket(testBucketID)
+					bucket, _ := store.GetBucket(testBucketID)
 					keys := make([]string, v.nrSteps)
 					for i := 0; i < v.nrSteps; i++ {
 						td := testData[i]
@@ -158,7 +158,7 @@ func Benchmark_bucket(b *testing.B) {
 		b.Run(fmt.Sprintf("Bucket.Seek datasize=%d,steps=%d", v.dataSize, v.nrSteps),
 			func(b *testing.B) {
 				for n := 0; n < b.N; n++ {
-					bucket := store.GetBucket(testBucketID)
+					bucket, _ := store.GetBucket(testBucketID)
 					cursor, err := bucket.Cursor()
 
 					// cursor based seek (find nearest) instead of a get
@@ -180,7 +180,7 @@ func Benchmark_bucket(b *testing.B) {
 		b.Run(fmt.Sprintf("Bucket.Next datasize=%d,steps=%d", v.dataSize, v.nrSteps),
 			func(b *testing.B) {
 				for n := 0; n < b.N; n++ {
-					bucket := store.GetBucket(testBucketID)
+					bucket, _ := store.GetBucket(testBucketID)
 					cursor, err := bucket.Cursor()
 					require.NoError(b, err)
 					k0, v0, valid0 := cursor.First()

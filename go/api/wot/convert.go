@@ -1,7 +1,6 @@
 package wot
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -71,8 +70,9 @@ func ConvertToNative(strVal string, dataSchema *DataSchema) (val any, err error)
 		}
 		return nil, nil
 	} else if dataSchema == nil {
-		slog.Error("ConvertToNative: nil DataSchema")
-		return nil, errors.New("nil DataSchema")
+		err = fmt.Errorf("ConvertToNative: nil DataSchema")
+		slog.Info(err.Error())
+		return nil, err
 	}
 	switch dataSchema.Type {
 	case DataTypeBool:

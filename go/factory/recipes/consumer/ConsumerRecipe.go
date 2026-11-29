@@ -93,6 +93,24 @@ func (r *ConsumerRecipe) GetDirectory() directory.IDirectoryClient {
 	return dirClient
 }
 
+// Return the directory client from this recipe
+func (r *ConsumerRecipe) GetRouter() router.IRouterService {
+	router := api.GetFactoryCell[router.IRouterService](r.f, router.RouterCellType)
+	return router
+}
+
+// Try to figure out the URL of the server this consumer is connected to.
+// If a serverURL or dirTD is provided on the commandline then return this URL.
+// If the router has a connection, return it.
+// func (r *ConsumerRecipe) GetServerURL() (url string, found bool) {
+// 	rtr := r.GetRouter()
+// 	if rtr == nil {
+// 		return "", false
+// 	}
+// 	url, found = rtr.GetServerURL()
+// 	return url, found
+// }
+
 // Start the recipe and factory.
 func (r *ConsumerRecipe) Start() {
 	slog.Info("Starting ConsumerRecipe")

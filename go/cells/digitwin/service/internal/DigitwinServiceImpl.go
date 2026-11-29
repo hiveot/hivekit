@@ -224,7 +224,7 @@ func (svc *DigitwinServiceImpl) Stop() {
 	slog.Info("Stop: stopping digitwin service")
 	err := svc.deviceTDBucket.Close()
 	if err != nil {
-		slog.Error("Stop: error stopping digitwin bucket", "err", err.Error())
+		slog.Warn("Stop: error stopping digitwin bucket", "err", err.Error())
 	}
 	svc.deviceTDStore.Close()
 	svc.vcache.Stop()
@@ -240,12 +240,12 @@ func (svc *DigitwinServiceImpl) Stop() {
 //	thingDir is the directory service that holds exposed Thing TDs.
 //	addForms is a handler from a transport server for injecting forms in digital twin TDs
 //	that describe how to interact via the server protocols.
-func NewDigitwinServiceImpl(
+func NewDigitwinServiceImpl(thingID string,
 	storageDir string, thingDir directory.IDirectoryService, addforms func(*wot.TD)) (
 	*DigitwinServiceImpl, error) {
-
-	thingID := digitwin.DigitwinServiceCellType
-
+	if thingID == "" {
+		thingID = digitwin.DigitwinServiceCellType
+	}
 	// the vcache holds the cached notifications
 	// if it doesn't contain a value it should forward the request to the device
 	// note that the thingID is the digital twin ID, which needs to be converted
@@ -260,7 +260,10 @@ func NewDigitwinServiceImpl(
 	if err != nil {
 		return nil, err
 	}
-	deviceTDBucket := deviceTDStore.GetBucket(thingID)
+	deviceTDBucket, err := deviceTDStore.GetBucket(thingID)
+	if err != nil {
+		return nil, err
+	}
 
 	svc := &DigitwinServiceImpl{
 		HiveCellBase:   cells.NewHiveCellBase(thingID),

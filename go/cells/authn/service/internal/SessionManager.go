@@ -92,9 +92,9 @@ func (svc *SessionManager) GetRole(clientID string) string {
 }
 
 // GetSessionStart returns the time the last token was issued or refreshed
-func (svc *SessionManager) GetSessionStart(clientID string) (time.Time,bool) {
-	start,found := svc.sessionStarts[clientID]
-	return start,found
+func (svc *SessionManager) GetSessionStart(clientID string) (time.Time, bool) {
+	start, found := svc.sessionStarts[clientID]
+	return start, found
 }
 
 // Login with password and generate a session token
@@ -188,14 +188,17 @@ func (svc *SessionManager) SaveToken(clientID string, token string) error {
 
 	err := os.MkdirAll(svc.tokensDir, 0700)
 	if err != nil {
-		slog.Error("SaveToken can't ensure directory exist.",
-			"tokensDir", svc.tokensDir, "err", err.Error())
+		err = fmt.Errorf("SaveToken can't ensure directory '%s' exist: %w",
+			svc.tokensDir, err)
+		slog.Info(err.Error())
+		return err
 	}
 	// the old token can't be overwritten
 	_ = os.Remove(tokenFile)
 	err = os.WriteFile(tokenFile, []byte(token), 0400)
 	if err != nil {
-		slog.Error("SaveToken failed", "err", err.Error())
+		err = fmt.Errorf("SaveToken failed: %w", err)
+		slog.Info(err.Error())
 	}
 
 	return err
@@ -253,7 +256,7 @@ func StartSessionManager(
 		DeviceTokenValidityDays:   authn.DefaultDeviceTokenValidityDays,
 		ServiceTokenValidityDays:  authn.DefaultServiceTokenValidityDays,
 		ConsumerTokenValidityDays: authn.DefaultConsumerTokenValidityDays,
-		sessionStarts:              make(map[string]time.Time),
+		sessionStarts:             make(map[string]time.Time),
 	}
 
 	serviceID := "authn"

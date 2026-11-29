@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/grandcat/zeroconf"
+	zeroconf "github.com/libp2p/zeroconf/v2"
 )
 
 // DnsSDScan scans zeroconf publications on local domain
@@ -32,6 +32,7 @@ func DnsSDScan(instanceName string, serviceType string, waitTime time.Duration,
 
 	if serviceType == "" {
 		// https://github.com/grandcat/zeroconf/pull/15
+		// todo: migrated to libp2p/zeroconf ...
 		serviceType = "_services._dns-sd._udp"
 	}
 	if waitTime == 0 {
@@ -40,7 +41,7 @@ func DnsSDScan(instanceName string, serviceType string, waitTime time.Duration,
 	// 'records' channel captures the result
 	records = make([]*zeroconf.ServiceEntry, 0)
 
-	resolver, err := zeroconf.NewResolver(nil)
+	// resolver, err := zeroconf.NewResolver(nil)
 	if err != nil {
 		slog.Error("Failed to create DNS-SD resolver", "err", err)
 		return records, err
@@ -48,9 +49,16 @@ func DnsSDScan(instanceName string, serviceType string, waitTime time.Duration,
 	ctx, cancel := context.WithTimeout(context.Background(), waitTime)
 	defer cancel()
 
-	entries := make(chan *zeroconf.ServiceEntry)
+	// add a buffer so mDNS packet processing doesn't stall during callback
+	entries := make(chan *zeroconf.ServiceEntry, 32)
 	go func(results <-chan *zeroconf.ServiceEntry) {
 		for entry := range results {
+
+			// Drain remaining items without processing, DO NOT return
+			if ctx.Err() != nil {
+				continue
+			}
+
 			// caution: entry.Instance contains the instance and subtype when
 			// serviceType does not include the subtype.
 			// thus: when publishing: "abc._directory._sub._wot._tcp",
@@ -58,11 +66,12 @@ func DnsSDScan(instanceName string, serviceType string, waitTime time.Duration,
 			// whereas when scanning for _directory._sub._wot._tcp, Instance will be "abc".
 			// if instanceName == "" || instanceName == entry.Instance {
 			if instanceName == "" || strings.HasPrefix(entry.Instance, instanceName) {
-				// dont let the main function return until this record is handled
+
 				mu.Lock()
+				// Re-check after acquiring lock
 				if ctx.Err() != nil {
 					mu.Unlock()
-					return
+					continue
 				}
 
 				rec := entry.ServiceRecord
@@ -92,7 +101,8 @@ func DnsSDScan(instanceName string, serviceType string, waitTime time.Duration,
 		slog.Debug("DnsSDScan: No more entries.")
 	}(entries)
 
-	err = resolver.Browse(ctx, serviceType, sdDomain, entries)
+	// err = resolver.Browse(ctx, serviceType, sdDomain, entries)
+	err = zeroconf.Browse(ctx, serviceType, sdDomain, entries)
 	if err != nil {
 		slog.Error("DnsSDScan: Failed to browse", "err", err)
 	}

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/grandcat/zeroconf"
+	"github.com/libp2p/zeroconf/v2"
 	"github.com/hiveot/hivekit/go/api"
 	"github.com/hiveot/hivekit/go/api/msg"
 	"github.com/hiveot/hivekit/go/api/wot"
@@ -157,9 +157,9 @@ func (svc *DiscoveryServerImpl) ServeTD(
 	tdURL, _ = url.JoinPath(svc.httpServer.GetConnectURL(), httpPath)
 	dnsSrv, err := ServeWotDiscovery(instanceName, tdURL, discoType, nil)
 	if err != nil {
-		slog.Error("ServeTD: Failed starting introduction server for DNS-SD",
-			"tdURL", tdURL,
-			"err", err.Error())
+		// log this to trace the source in the log
+		slog.Info("ServeTD: Failed starting introduction server for DNS-SD",
+			"tdURL", tdURL, "err", err.Error())
 		return tdURL, err
 	}
 	svc.dnssdServers[instanceName] = dnsSrv
@@ -281,7 +281,7 @@ func NewDiscoveryServerImpl(
 
 	if httpServer == nil {
 		err := fmt.Errorf("NewDiscoveryServer: A HTTP server is required")
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return nil, err
 	}
 

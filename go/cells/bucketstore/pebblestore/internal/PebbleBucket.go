@@ -70,8 +70,9 @@ func (bucket *PebbleBucket) Cursor() (bucketstore.IBucketCursor, error) {
 	}
 	bucketIterator, err := bucket.db.NewIter(opts)
 	if err != nil {
-		slog.Error("Error getting cursor", "err", err)
-		return nil, fmt.Errorf("failed getting cursor: %w", err)
+		err = fmt.Errorf("failed getting cursor: %w", err)
+		slog.Info(err.Error())
+		return nil, err
 	}
 	cursor := NewPebbleCursor(bucket.bucketID, bucket.rangeStart, bucketIterator)
 	return cursor, nil
@@ -88,15 +89,20 @@ func (bucket *PebbleBucket) Delete(key string) (err error) {
 // Get returns the document for the given key
 func (bucket *PebbleBucket) Get(key string) (doc []byte, err error) {
 	bucketKey := bucket.rangeStart + key
-	if bucket.closed.Load() || bucket.db == nil {
-		slog.Error("Bad state getting key. Bucket closed or DB nil.", "key", key, "isClosed", bucket.closed.Load())
+	if bucket.closed.Load() {
+		err = fmt.Errorf("Bad state getting key. Bucket closed. key='%s'", key)
+	} else if bucket.db == nil {
+		err = fmt.Errorf("Bad state getting key. DB is nil. key='%s'", key)
+	}
+	if err != nil {
+		slog.Warn(err.Error())
+		return nil, err
 	}
 	byteValue, closer, err := bucket.db.Get([]byte(bucketKey))
 	if err == nil {
 		doc = bytes.NewBuffer(byteValue).Bytes()
 		err = closer.Close()
 	} else if errors.Is(err, pebble.ErrNotFound) {
-		// return error if not found
 		err = fmt.Errorf("key '%s' not found", key)
 		doc = nil
 	}
@@ -150,11 +156,13 @@ func (bucket *PebbleBucket) Info() bucketstore.BucketStoreInfo {
 // Set sets a document with the given key
 func (bucket *PebbleBucket) Set(key string, doc []byte) error {
 	if key == "" {
-		err := fmt.Errorf("empty key '%s' for bucket '%s'",
-			key, bucket.bucketID)
+		err := fmt.Errorf("empty key '%s' for bucket '%s'", key, bucket.bucketID)
 		return err
 	} else if bucket.closed.Load() {
-		return fmt.Errorf("Bucket is closed")
+		// attempt to call set after bucket closed is a failure
+		err := fmt.Errorf("Set: Bucket is closed. Key='%s'", key)
+		slog.Warn(err.Error())
+		return err
 	}
 	bucketKey := bucket.rangeStart + key
 	opts := &pebble.WriteOptions{}
@@ -186,9 +194,10 @@ func (bucket *PebbleBucket) SetMultiple(docs map[string][]byte) (err error) {
 //
 //	bucketID identifies the bucket
 //	pebbleDB backend storage
-func NewPebbleBucket(bucketID string, pebbleDB *pebble.DB) *PebbleBucket {
+func NewPebbleBucket(bucketID string, pebbleDB *pebble.DB) (*PebbleBucket, error) {
 	if pebbleDB == nil {
-		slog.Error("pebbleDB is nil", "bucketID", bucketID)
+		err := fmt.Errorf("NewPebbleBucket: pebbleDB is nil. bucketID='%s'", bucketID)
+		return nil, err
 	}
 	srv := &PebbleBucket{
 		bucketID:   bucketID,
@@ -196,5 +205,5 @@ func NewPebbleBucket(bucketID string, pebbleDB *pebble.DB) *PebbleBucket {
 		rangeStart: bucketID + "$",
 		rangeEnd:   bucketID + "@",
 	}
-	return srv
+	return srv, nil
 }

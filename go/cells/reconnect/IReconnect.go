@@ -6,7 +6,7 @@ import (
 	"github.com/hiveot/hivekit/go/api"
 )
 
-const ReconnectCellType = "reconnect"
+const ReconnectCellType = "hivekit:reconnect"
 
 const DefaultMaxReconnectAttempts = 999999
 const DefaultBackoffLimit = time.Minute * 3

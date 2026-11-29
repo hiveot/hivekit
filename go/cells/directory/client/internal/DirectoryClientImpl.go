@@ -99,6 +99,14 @@ func (cl *DirectoryClientImpl) DeleteThing(thingID string) (err error) {
 
 // Get the TD for the given thing ID
 func (cl *DirectoryClientImpl) GetTD(thingID string) (*wot.TD, error) {
+	// cant get the TDD this way as it needs the TDD
+	if thingID == cl.dirThingID {
+		if cl.dirTD != nil {
+			return cl.dirTD, nil
+		} else {
+			return nil, fmt.Errorf("GetTD: Can't reach directory. No TDD with ID '%s'", thingID)
+		}
+	}
 	tdoc, err := cl.RetrieveThing(thingID)
 	return tdoc, err
 }
@@ -157,6 +165,20 @@ func (cl *DirectoryClientImpl) RetrieveThing(thingID string) (tdoc *wot.TD, err 
 	if cl.dirTD != nil {
 		err = cl._sendServerRequest(
 			wot.OpInvokeAction, directory.RetrieveThingAction, thingID, &tdJson)
+	} else if thingID == cl.dirThingID {
+		// Problem: the router uses getTD to obtain the TD, but if
+		// there is no directory and no connection then this will start
+		// to loop.
+		// option1: don't use directory client with the router
+		//          doesnt work
+		// option2: router shouldnt call getTD for the directory
+		//          dir client can have it cached
+		// option3: the router provided getTD blocks request for directory TD
+		// option4: router requires a directory TD to be provided instead of
+		//          get TD for it.
+		// option 5: router must be provided a directory TD unless it has a connection.
+		//
+		err = fmt.Errorf("RetrieveThing: directory TD '%s' not found", thingID)
 	} else {
 		// If a gateway connection exists then this should reach the server
 		// without it, this fails.

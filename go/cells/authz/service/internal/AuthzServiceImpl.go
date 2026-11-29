@@ -54,10 +54,12 @@ func (svc *AuthzServiceImpl) Stop() {
 
 // Create a new instance of the authorization service.
 // The getRole handler is used to determine a client's role for RBAC
-func NewAuthzServiceImpl(getRoleHandler func(clientID string) (role string, err error)) *AuthzServiceImpl {
+func NewAuthzServiceImpl(thingID string, getRoleHandler func(clientID string) (role string, err error)) *AuthzServiceImpl {
 	slog.Info("NewAuthzServiceImpl")
 	// this service is a singleton that exposes multiple service things
-	thingID := authz.AuthzServiceCellType
+	if thingID == "" {
+		thingID = authz.AuthzServiceCellType
+	}
 	svc := &AuthzServiceImpl{
 		HiveCellBase:   cells.NewHiveCellBase(thingID),
 		getRoleHandler: getRoleHandler,

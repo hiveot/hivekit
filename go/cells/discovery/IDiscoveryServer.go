@@ -7,7 +7,7 @@ import (
 
 // The discovery cell types
 const (
-	DiscoveryServerCellType = "hiveot:discovery-server"
+	DiscoveryServerCellType = "hivekit:discovery"
 )
 
 // DNS-SD service IDs

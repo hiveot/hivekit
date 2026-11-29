@@ -6,9 +6,6 @@ import (
 	"github.com/hiveot/hivekit/go/api"
 )
 
-// admin tokens last longer
-const AdminTokenValidityDays = 365
-
 // Session token validity for client types
 const (
 	DefaultConsumerTokenValidityDays = 30
@@ -30,10 +27,10 @@ var AuthnUserTD []byte
 // and one for user storage.
 // The cell type is also the instance ID as these are singletons
 const (
-	AuthnServiceCellType         = "authn"
-	AuthnAdminServiceCellType    = "authn:admin"
-	AuthnUserServiceCellType     = "authn:user"
-	AuthnUserHttpServiceCellType = "authn:user:http"
+	AuthnServiceCellType         = "hivekit:authn"
+	AuthnAdminServiceCellType    = "hivekit:authn:admin"
+	AuthnUserServiceCellType     = "hivekit:authn:user"
+	AuthnUserHttpServiceCellType = "hivekit:authn:user:http"
 )
 
 // ClientProfile defines a Client Profile data schema.

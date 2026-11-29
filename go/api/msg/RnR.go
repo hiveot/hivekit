@@ -45,7 +45,7 @@ func (rnr *RnRChan) Close(correlationID string) {
 	rnr.mux.Lock()
 	defer rnr.mux.Unlock()
 
-	//slog.Info("closing channel. ", "correlationID", correlationID)
+	slog.Info("closing RnR channel. ", "correlationID", correlationID)
 	rChan, found := rnr.correlData[correlationID]
 	if found {
 		delete(rnr.correlData, correlationID)
@@ -160,8 +160,8 @@ func (rnr *RnRChan) WaitForResponse(correlationID string) (resp *ResponseMessage
 	replyChan, found := rnr.correlData[correlationID]
 	rnr.mux.RUnlock()
 	if !found {
-		slog.Error("WaitForResponse: Channel does not exist", "correlationID", correlationID)
 		err = fmt.Errorf("WaitForResponse: correlationID '%s' does not exist", correlationID)
+		slog.Info(err.Error())
 		return nil, err
 	}
 	// good, a channel was previously opened
@@ -174,8 +174,8 @@ func (rnr *RnRChan) WaitForResponse(correlationID string) (resp *ResponseMessage
 		}
 		break
 	case <-ctx.Done(): // timeout
-		slog.Error("WaitForResponse: Timeout.", "correlationID", correlationID, "duration", rnr.timeout)
-		err = fmt.Errorf("WaitForResponse: Timeout")
+		err = fmt.Errorf("WaitForResponse: Timeout after '%s'; correlationID '%s'", rnr.timeout, correlationID)
+		slog.Info(err.Error())
 	}
 	rnr.Close(correlationID)
 	return resp, err
@@ -196,7 +196,7 @@ func (rnr *RnRChan) WaitForResponse(correlationID string) (resp *ResponseMessage
 // The channel is automatically closed on response or timeout.
 //
 // This immediately returns while waiting in the background.
-// If a timeout occurs or the correlationID is not unique then an error is logged and returned
+// If a timeout occurs or the correlationID is not unique then an error is logged.
 func (rnr *RnRChan) WaitWithCallback(correlationID string, handler func(msg *ResponseMessage) error) {
 
 	// If a correlationID already exists then use its channel
@@ -211,11 +211,14 @@ func (rnr *RnRChan) WaitWithCallback(correlationID string, handler func(msg *Res
 	go func() {
 		resp, err := rnr.WaitForResponse(correlationID)
 		if err != nil {
-			slog.Error("RnrChan:WaitWithCallback. Timeout waiting for response",
-				"timeout", rnr.timeout,
-				"correlationID", correlationID)
+			slog.Error("WaitWithCallback: wait failed", "err", err.Error())
+		} else {
+			err = handler(resp)
+			if err != nil {
+				// there is no further handling of the error so log it
+				slog.Error("WaitWithCallback: handler failed", "err", err.Error())
+			}
 		}
-		_ = handler(resp)
 	}()
 }
 

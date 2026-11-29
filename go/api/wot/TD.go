@@ -261,7 +261,7 @@ func (tdoc *TD) AddSecurityScheme(name string, scheme SecurityScheme) {
 		}
 		return
 	}
-	slog.Error("AddSecurityScheme: security field has unknown content. Replacing it with: " + string(name))
+	slog.Warn("AddSecurityScheme: security field has unknown content. Replacing it with: " + string(name))
 	tdoc.Security = name
 }
 

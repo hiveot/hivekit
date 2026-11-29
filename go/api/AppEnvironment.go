@@ -20,12 +20,14 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// DefaultAdminUserID is the default administrator client ID
-// Used by authn and certs services to create an admin account on startup.
-const DefaultAdminUserID = "admin"
-
 // The default timeout for rpc calls
 const DefaultRPCTimeout = time.Second * 3
+
+// Environment variables that match commandline options
+const SERVER_URL_ENV = "SERVER_URL"
+const TDD_URL_ENV = "TDD_URL"
+const LOGLEVEL_ENV = "LOGLEVEL"
+const TIMEOUT_ENV = "TIMEOUT"
 
 // certificate file names
 const (
@@ -74,7 +76,6 @@ type AppEnvironment struct {
 
 	// The clientID used in authentication.
 	// Intended for authenticating with servers along with auth token or client cert.
-	// For RC devices it can also be used as the thingID of the device itself.
 	ClientID string `yaml:"clientID,omitempty"`
 
 	// Optional directory TD for connecting a directory client to a directory server.
@@ -86,7 +87,7 @@ type AppEnvironment struct {
 	//
 	// A discovery client can set this to a locally discovered directory, or
 	// it can be provided manually to select a specific local or remote directory.
-	DirTDURL string `yaml:"dirTDURL,omitempty"`
+	TDDURL string `yaml:"dirTDURL,omitempty"`
 
 	// Manual override of the server to connect to. Intended for client factory that
 	// otherwise uses a directory. Intended mainly for testing and offering the
@@ -334,7 +335,7 @@ func (env *AppEnvironment) Print(verbose int) {
 			fmt.Println("* Stores directory: ", env.StoresDir)
 
 			fmt.Println("")
-			fmt.Println("* Directory TD URL: ", env.DirTDURL)
+			fmt.Println("* Directory TD URL: ", env.TDDURL)
 			fmt.Println("* Rpc timeout:      ", msg.CellTimeout)
 		}
 
@@ -455,7 +456,7 @@ func (env *AppEnvironment) SetClientCert(cert *tls.Certificate) error {
 	x509Cert, err := x509.ParseCertificate(cert.Certificate[0])
 	if err != nil {
 		err = fmt.Errorf("SetClientCert: invalid certificate. Ignored: %w", err)
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return err
 	}
 	opts := x509.VerifyOptions{
@@ -465,16 +466,15 @@ func (env *AppEnvironment) SetClientCert(cert *tls.Certificate) error {
 	_, err = x509Cert.Verify(opts)
 	if err != nil {
 		err = fmt.Errorf("SetClientCert: Certificate failed verification. Ignored: %w", err)
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return err
 	}
 	// adopt the client cert CN as the clientID
 	if env.ClientID == "" {
 		env.ClientID = x509Cert.Subject.CommonName
 	} else if x509Cert.Subject.CommonName != env.ClientID {
-		err = fmt.Errorf("SetClientCert: Certificate doesn't match clientID. Ignored.")
-		slog.Error(err.Error(),
-			"clientID", env.ClientID,
+		err = fmt.Errorf("SetClientCert: Certificate doesn't match clientID '%s'. Ignored.", env.ClientID)
+		slog.Info(err.Error(),
 			"cert common name", x509Cert.Subject.CommonName)
 		return err
 	}
@@ -504,8 +504,8 @@ func (env *AppEnvironment) SetServerCert(cert *tls.Certificate) error {
 
 	x509Cert, err := x509.ParseCertificate(cert.Certificate[0])
 	if err != nil {
-		err = fmt.Errorf("SetServerCert: invalid certificate: %s", err.Error())
-		slog.Error(err.Error())
+		err = fmt.Errorf("SetServerCert: invalid certificate: %w", err)
+		slog.Info(err.Error())
 		return err
 	}
 	opts := x509.VerifyOptions{
@@ -515,7 +515,7 @@ func (env *AppEnvironment) SetServerCert(cert *tls.Certificate) error {
 	_, err = x509Cert.Verify(opts)
 	if err != nil {
 		err = fmt.Errorf("SetServerCert: Certificate failed verification: %s", err.Error())
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return err
 	}
 	env.serverCert = cert
@@ -602,9 +602,9 @@ func NewAppEnvironment(homeDir string, withFlags bool) *AppEnvironment {
 		flag.StringVar(&env.ConfigDir, "config", env.ConfigDir, "Configuration directory")
 		flag.StringVar(&env.ClientID, "clientID", env.ClientID, "clientID to authenticate with")
 		flag.StringVar(&env.LogLevel, "loglevel", env.LogLevel, "logging level: debug, warning, info, error")
-		flag.StringVar(&env.DirTDURL, "dirTD", env.DirTDURL, "url where to download the directory TD")
+		flag.StringVar(&env.TDDURL, "tddURL", env.TDDURL, "url where to download the directory TD")
 		flag.IntVar(&showEnv, "env", showEnv, "print environment info: 1 basic, 2 verbose")
-		flag.StringVar(&env.ServerURL, "server", env.ServerURL, "Force client connection to this server URL.")
+		flag.StringVar(&env.ServerURL, "serverURL", env.ServerURL, "Force client connection to this server URL.")
 		flag.DurationVar(&msg.CellTimeout, "timeout", msg.CellTimeout, "Communication timeout.")
 		// if flag.Usage == nil {
 		// 	flag.Usage = func() {
@@ -623,6 +623,24 @@ func NewAppEnvironment(homeDir string, withFlags bool) *AppEnvironment {
 	} else if !path.IsAbs(homeDir) {
 		cwd, _ := os.Getwd()
 		homeDir = path.Join(cwd, homeDir)
+	}
+
+	// check for environment variables
+	serverUrlEnv := os.Getenv(SERVER_URL_ENV)
+	if env.ServerURL == "" && serverUrlEnv != "" {
+		env.ServerURL = serverUrlEnv
+	}
+	dirTDUrlEnv := os.Getenv(TDD_URL_ENV)
+	if env.TDDURL == "" && dirTDUrlEnv != "" {
+		env.TDDURL = dirTDUrlEnv
+	}
+	loglevelEnv := os.Getenv(LOGLEVEL_ENV)
+	if env.LogLevel == "" && loglevelEnv != "" {
+		env.LogLevel = loglevelEnv
+	}
+	timeoutEnv := os.Getenv(TIMEOUT_ENV)
+	if msg.CellTimeout == 0 && timeoutEnv != "" {
+		msg.CellTimeout, _ = time.ParseDuration(timeoutEnv)
 	}
 
 	// Try to be smart about whether to use the system structure.

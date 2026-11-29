@@ -12,8 +12,8 @@ import (
 // This logs requests and notifications to a log destination.
 //
 // config is the default service configuration.
-func NewLoggingService(config logging.LoggingConfig) (logging.ILoggingService, error) {
-	return internal.NewLoggingServiceImpl(config)
+func NewLoggingService(thingID string, config logging.LoggingConfig) (logging.ILoggingService, error) {
+	return internal.NewLoggingServiceImpl(thingID, config)
 }
 
 // NewLoggingServiceFactory creates a logging service using the factory environment.
@@ -23,6 +23,7 @@ func NewLoggingServiceFactory(f api.ICellFactory, md *api.CellDefinition) (api.I
 	env := f.GetEnvironment()
 	var logfilename = path.Join(env.LogsDir, f.GetEnvironment().AppID+".log")
 	config := logging.NewLoggingConfig(logfilename, "")
-	svc, err := NewLoggingService(config)
+	thingID := logging.LoggingServiceCellType
+	svc, err := NewLoggingService(thingID, config)
 	return svc, err
 }

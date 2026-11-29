@@ -206,14 +206,13 @@ func (r *GatewayRecipe) AddAccount(
 	_ = adminSvc.AddClient(clientID, name, role)
 	if withToken {
 		sm := authnSvc.GetSessionManager()
-		// use the default validation period
 		token, _, err = sm.CreateToken(clientID, 0)
 		err = sm.SaveToken(clientID, token)
 	}
 	if withCert {
 		certSvc := r.GetCertsSvc()
 		validity := time.Hour * 24 * 365
-		clientCert, err = certSvc.CreateClientTLSCert(clientID, role, validity)
+		clientCert, err = certSvc.CreateClientTLSCert(clientID, validity)
 		if err != nil {
 			return "", nil, err
 		}
@@ -292,7 +291,7 @@ func NewGatewayRecipe(env *api.AppEnvironment) (
 		return nil, nil, err
 	}
 
-	thingID := "hiveot:gateway"
+	thingID := "hivekit:gateway"
 	r = &GatewayRecipe{
 		HiveCellBase: cells.NewHiveCellBase(thingID),
 		f:            f,

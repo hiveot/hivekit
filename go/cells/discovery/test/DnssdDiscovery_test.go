@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grandcat/zeroconf"
+	"github.com/libp2p/zeroconf/v2"
 
 	discovery_client "github.com/hiveot/hivekit/go/cells/discovery/client"
 	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/server"

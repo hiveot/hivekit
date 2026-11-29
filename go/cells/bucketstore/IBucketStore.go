@@ -4,7 +4,7 @@ package bucketstore
 
 import "github.com/hiveot/hivekit/go/api"
 
-const BucketStoreCellType = "bucketstore"
+const BucketStoreCellType = "hivekit:bucketstore"
 
 // Available embedded bucket store implementations with low memory overhead
 const (
@@ -74,7 +74,7 @@ type IBucketStore interface {
 	// This creates the bucket if it doesn't exist.
 	// Use bucket.Close() to close the bucket and release its resources.
 	// The messaging request handler uses the authenticated clientID as the bucketID
-	GetBucket(bucketID string) (bucket IBucket)
+	GetBucket(bucketID string) (IBucket, error)
 
 	// GetLocation returns the full storage location path.
 	// If the store is a single self-contained file, like kvbtree then this is the full path to the file

@@ -153,7 +153,8 @@ func (svc *DirectoryServiceImpl) RetrieveAllThings(offset int, limit int) (tdLis
 func (svc *DirectoryServiceImpl) RetrieveThing(thingID string) (tdJSON string, err error) {
 	tdBytes, err := svc.tdBucket.Get(thingID)
 	if err != nil {
-		err = directory.TDNotFoundError
+		// err = directory.TDNotFoundError
+		err = fmt.Errorf("RetrieveThing: TD '%s' not found", thingID)
 	}
 	tdJSON = string(tdBytes)
 	return tdJSON, err
@@ -181,7 +182,7 @@ func (svc *DirectoryServiceImpl) Stop() {
 	slog.Info("Stop: Stopping directory service")
 	err := svc.tdBucket.Close()
 	if err != nil {
-		slog.Error("Stop: error stopping directory bucket", "err", err.Error())
+		slog.Warn("Stop: error stopping directory bucket", "err", err.Error())
 	}
 	svc.bucketStore.Close()
 }
@@ -204,8 +205,8 @@ func (svc *DirectoryServiceImpl) UpdateThing(senderID string, tdJSON string) err
 	// validate the TD
 	tdoc, err := wot.UnmarshalTD(tdJSON)
 	if err != nil {
-		slog.Error("UpdateThing. Error unmarshalling TD",
-			slog.String("senderID", senderID), "err", err.Error())
+		err = fmt.Errorf("UpdateThing. Error unmarshalling TD. senderID='%s': %w", senderID, err)
+		slog.Info(err.Error())
 		return err
 	}
 	if tdoc.ID == "" {
@@ -323,7 +324,10 @@ func NewDirectoryServiceImpl(
 	if err != nil {
 		return nil, err
 	}
-	tdBucket := bucketStore.GetBucket(thingID)
+	tdBucket, err := bucketStore.GetBucket(thingID)
+	if err != nil {
+		return nil, err
+	}
 
 	svc := &DirectoryServiceImpl{
 		ExposedThing: thing.NewExposedThing(thingID, nil),

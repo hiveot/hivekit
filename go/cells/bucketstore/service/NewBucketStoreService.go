@@ -13,7 +13,7 @@ import (
 //	location is the storage directory
 //	storeType is the backend type, eg BackendInMemory, BackendKVBTree, BackendPebble,...
 func NewBucketStoreService(
-	location string, storeType string) (bucketstore.IBucketStoreService, error) {
+	thingID string, location string, storeType string) (bucketstore.IBucketStoreService, error) {
 
 	// if location == "" {
 	// 	backend = bucketstore.BackendKVBTree
@@ -29,7 +29,7 @@ func NewBucketStoreService(
 	// 	return nil, err
 	// }
 
-	svc, err := internal.NewBucketServiceImpl(location, storeType)
+	svc, err := internal.NewBucketServiceImpl(thingID, location, storeType)
 	return svc, err
 }
 
@@ -37,9 +37,12 @@ func NewBucketStoreService(
 // This defaults to the kvbtree store which is a balance between speed and capacity.
 func StartBucketStoreServiceFactory(f api.ICellFactory, md *api.CellDefinition) (api.IHiveCell, error) {
 
-	location := f.GetEnvironment().GetStorageDir(bucketstore.BucketStoreCellType)
+	env := f.GetEnvironment()
+	location := env.GetStorageDir(bucketstore.BucketStoreCellType)
 	// TODO: support configuration of storage type (default is pebble)
-	svc, err := NewBucketStoreService(location, bucketstore.BackendKVBTree)
+
+	thingID := bucketstore.BucketStoreCellType
+	svc, err := NewBucketStoreService(thingID, location, bucketstore.BackendKVBTree)
 	return svc, err
 }
 

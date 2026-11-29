@@ -10,7 +10,7 @@ import (
 
 // The type of cell that implements the IHistoryService interface
 // This must match the TD @type
-const HistoryServiceCellType = "hiveot:history"
+const HistoryServiceCellType = "hivekit:history"
 
 // DefaultLimit nr items of none provided
 const DefaultLimit = 1000

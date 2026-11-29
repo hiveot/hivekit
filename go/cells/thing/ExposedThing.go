@@ -17,7 +17,7 @@ import (
 	"github.com/teris-io/shortid"
 )
 
-const ExposedThingCellType = "exposed-thing"
+const ExposedThingCellType = "hivekit:exposedthing"
 
 // ExposedThing is a cell representing an Exposed Thing for IoT device operations using the
 // standard RRN (request-response-notification) messages. The RRN interface is

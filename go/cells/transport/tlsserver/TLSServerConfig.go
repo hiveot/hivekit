@@ -7,7 +7,6 @@ import (
 
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/hiveot/hivekit/go/api"
-	"github.com/hiveot/hivekit/go/utils"
 )
 
 // Configuration options for the TLS transport server
@@ -84,7 +83,7 @@ type TLSServerConfig struct {
 
 // NewServerConfig creates options with defaults
 //
-//	addr is optional address, default is outbound address
+//	addr is the optional listening address, default is all addresses
 //	port is optional listening port, 0 for transport.DefaultHttpsPort
 //	serverCert TLS certificate chain
 //	rootCAs x509 CA certificate
@@ -94,9 +93,6 @@ func NewTLSServerConfig(
 	addr string, port int, serverCert *tls.Certificate, rootCAs *x509.CertPool,
 	logging bool) *TLSServerConfig {
 
-	if addr == "" {
-		addr = utils.GetOutboundIP("").String()
-	}
 	if port == 0 {
 		port = api.DefaultHttpsPort
 	}

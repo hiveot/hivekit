@@ -30,7 +30,7 @@ func (svc *CertsServiceImpl) handleCreateClientCert(req *msg.RequestMessage) (re
 		validity = certs.DefaultClientValidityPeriod
 	}
 	if err == nil {
-		x509Cert, err = svc.CreateClientCert(input.ClientID, input.OU, validity, pubKey)
+		x509Cert, err = svc.CreateClientCert(input.ClientID, validity, pubKey)
 	}
 	if err == nil {
 		certPEM := utils.X509CertToPEM(x509Cert)

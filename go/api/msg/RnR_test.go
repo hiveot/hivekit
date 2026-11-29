@@ -178,7 +178,7 @@ func TestRnRNoOpenWaitCallback(t *testing.T) {
 	})
 	handled := rnrChan.HandleResponse(resp)
 	// response is handled in a separate goroutine
-	time.Sleep(time.Millisecond)
+	time.Sleep(time.Millisecond * 10)
 	require.True(t, handled)
 
 	require.True(t, rxData.Load())

@@ -161,7 +161,7 @@ func writeStoreFile(storePath string, docs map[string]map[string][]byte) (int64,
 	if err != nil {
 		// yeah this is pretty fatal too
 		err = fmt.Errorf("unable to marshal documents while saving store to %s: %w", storePath, err)
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return 0, err
 	}
 	dataSize := int64(len(rawData))
@@ -172,7 +172,7 @@ func writeStoreFile(storePath string, docs map[string]map[string][]byte) (int64,
 	if err != nil {
 		// ouch, wth?
 		err = fmt.Errorf("error while creating tempfile for jsonstore: %w", err)
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return dataSize, err
 	}
 
@@ -181,7 +181,7 @@ func writeStoreFile(storePath string, docs map[string]map[string][]byte) (int64,
 	err = os.Rename(tmpName, storePath)
 	if err != nil {
 		err = fmt.Errorf("error while moving tempfile to jsonstore '%s': %w", storePath, err)
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return 0, err
 	}
 	return dataSize, nil
@@ -208,7 +208,10 @@ func (store *KVBTreeStore) autoSaveLoop() {
 
 				// the store is a single file
 				// nothing we can do here. error is already logged
-				dataSize, _ := writeStoreFile(store.storePath, exportedCopy)
+				dataSize, err := writeStoreFile(store.storePath, exportedCopy)
+				if err != nil {
+					slog.Error("autoSaveLoop: Failed writing store", "err", err.Error())
+				}
 				store.info.DataSize = dataSize
 			} else {
 				//store.mutex.Unlock()
@@ -237,6 +240,9 @@ func (store *KVBTreeStore) Close() error {
 		// note Export does an rlock
 		exportedCopy := store.Export()
 		_, err = writeStoreFile(store.storePath, exportedCopy)
+		if err != nil {
+			slog.Error("Close: Failed writing store", "err", err.Error())
+		}
 	}
 	store.buckets = nil
 	slog.Debug("store close completed. Background loop ended", "storePath", store.storePath)
@@ -258,7 +264,7 @@ func (store *KVBTreeStore) Export() map[string]map[string][]byte {
 }
 
 // GetBucket returns a bucket and creates it if it doesn't exist
-func (store *KVBTreeStore) GetBucket(bucketID string) (bucket bucketstore.IBucket) {
+func (store *KVBTreeStore) GetBucket(bucketID string) (bucket bucketstore.IBucket, err error) {
 
 	if store.buckets == nil {
 		panic("store is not open")
@@ -275,7 +281,7 @@ func (store *KVBTreeStore) GetBucket(bucketID string) (bucket bucketstore.IBucke
 		kvBucket.incrRefCounter()
 	}
 	store.mux.Unlock()
-	return kvBucket
+	return kvBucket, nil
 }
 
 // Return the location of the store

@@ -173,6 +173,7 @@ func (f *FactoryImpl) loadCell(cellType string) (m api.IHiveCell, isNew bool, er
 	def, ok := f.cellDefinitions[cellType]
 	if !ok {
 		err := fmt.Errorf("loadCell: cell '%s' not found", cellType)
+		slog.Info(err.Error())
 		return nil, false, err
 	}
 	// ignore empty slots
@@ -183,8 +184,8 @@ func (f *FactoryImpl) loadCell(cellType string) (m api.IHiveCell, isNew bool, er
 	cellInstance, err := def.Constructor(f, &def)
 
 	if err != nil {
-		slog.Warn("loadCell failed loading cell instance",
-			"cellType", cellType, "err", err.Error())
+		err = fmt.Errorf("loadCell '%s' failed loading cell instance: %w", cellType, err)
+		slog.Info(err.Error())
 		return nil, false, err
 	}
 	// slog.Info("loadCell success", "cellType", cellType)

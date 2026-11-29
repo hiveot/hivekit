@@ -70,7 +70,7 @@ func startHistoryService(clean bool) (
 
 	// create the history service and link it to the protocol server.
 	cfg := history.NewHistoryConfig(dataDir, historyStoreBackend)
-	histService, err := history_service.NewHistoryService(cfg)
+	histService, err := history_service.NewHistoryService("", cfg)
 	if err != nil {
 		panic("Failed starting the history service: " + err.Error())
 	}

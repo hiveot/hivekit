@@ -100,11 +100,10 @@ func (svc *HistoryServiceImpl) StoreRequest(req *msg.RequestMessage) error {
 // configuration. Call Start to publish the TD.
 //
 // A configuration can be created using: config.NewHistoryConfig(storeDirectory, backend)
-func NewHistoryServiceImpl(config history.HistoryConfig) (*HistoryServiceImpl, error) {
+func NewHistoryServiceImpl(thingID string, config history.HistoryConfig) (*HistoryServiceImpl, error) {
 
 	var bucketStore bucketstore.IBucketStore
 	var err error
-	thingID := config.ThingID
 	if thingID == "" {
 		thingID = history.HistoryServiceCellType
 	}

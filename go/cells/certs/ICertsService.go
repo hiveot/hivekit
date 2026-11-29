@@ -16,7 +16,7 @@ const InitFactoryCertsCellType = "initFactoryCerts"
 
 // certs service cell type for factory. Must implement ICertsService
 // this matches the TD @type field.
-const CertsServiceCellType = "hiveot:certs"
+const CertsServiceCellType = "hivekit:certs"
 
 // Embed history service TD
 //
@@ -58,8 +58,6 @@ const (
 type CreateClientCertInput struct {
 	// ID of the device or service whose cert to create
 	ClientID string `json:"clientID"`
-	// organization. Use role.
-	OU string `json:"out"`
 	// validity in days
 	Days int `json:"days"`
 	// Client public key in PEM format
@@ -69,11 +67,9 @@ type CreateClientCertInput struct {
 // CertsConfig defines certificate service configuration.
 // This can also be provided through the factory function
 type CertsConfig struct {
-	// ThingID in case of multiple instances; this defaults to the cell type.
-	ThingID string `yaml:"thingID"`
 
 	// Optional override of certificate validity
-	AdminCertValidity  time.Duration
+	// AdminCertValidity  time.Duration
 	CACertValidity     time.Duration
 	ServerCertValidity time.Duration
 
@@ -122,7 +118,7 @@ type ICertProvider interface {
 }
 
 // ICertsService interface of the certificate management service
-// On Start this creates a self-signed CA, server and admin client cert.
+// On Start this creates a self-signed CA for use with client certs.
 type ICertsService interface {
 	api.IHiveCell
 
@@ -133,32 +129,29 @@ type ICertsService interface {
 	// to hiveot's default from the service configuration.
 	//
 	// To use this certificate for authentication, the administrator must have
-	// created an account for the client first.
+	// created an authn account for the client first and assigned it a role.
 	//
 	// Use utils.X509CertToTLS to convert it to a TLS certificate using the
 	// private key. The caller should save the TLS cert for use by the client.
 	//
 	//	clientID identifies the authentication accountID of the client
-	//  role of the client stored in the ou; eg ClientRoleDevice|Consumer|...
 	//	validity is the time the certificate is valid for. 0 for default.
 	//	pubKey is the client's public key to include in the certificate.
-	CreateClientCert(clientID string, role string, validity time.Duration,
-		pubKey crypto.PublicKey) (*x509.Certificate, error)
+	CreateClientCert(clientID string, validity time.Duration, pubKey crypto.PublicKey) (
+		*x509.Certificate, error)
 
 	// Create and save a new TLS certificate and key
 	// Intended for local certificate management and testing.
 	//
 	// To use this certificate for authentication, the administrator must have
-	// created an account for the client.
+	// created a client account with the authn service first.
 	//
 	// See also LoadClientTLSCert for loading the stored certificate.
 	// By default this matches then naming and location in the app environment.
 	//
 	//	clientID identifies the authentication accountID of the client
-	//  role of the client stored in the ou; eg ClientRoleDevice|Consumer|...
 	//	validity is the time the certificate is valid for. 0 for default.
-	CreateClientTLSCert(clientID string, role string, validity time.Duration,
-	) (*tls.Certificate, error)
+	CreateClientTLSCert(clientID string, validity time.Duration) (*tls.Certificate, error)
 
 	// Create and save a new server certificate chain.
 	//

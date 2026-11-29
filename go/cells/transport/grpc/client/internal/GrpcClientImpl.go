@@ -147,6 +147,7 @@ func (cl *GrpcClientImpl) Connect() (err error) {
 	authToken, scheme := cl.GetAuthToken()
 	_ = scheme
 	clientID := cl.GetClientID()
+
 	cl.grpcSvcClient = grpclib.NewGrpcServiceClient(
 		cl.connectURL, clientID, authToken, clientCert, cl.rootCAs,
 		grpctransport.GrpcTransportServiceName, cl._onGrpcClientMessage)

@@ -74,9 +74,11 @@ func (svc *BucketServiceImpl) Cursor(req *msg.RequestMessage) *msg.ResponseMessa
 		return req.CreateErrorResponse(err)
 	}
 	slog.Info("GetCursor for bucket: ", "senderID", req.SenderID)
-	bucket := svc.store.GetBucket(req.SenderID)
+	bucket, _ := svc.store.GetBucket(req.SenderID)
+	if err != nil {
+		return req.CreateErrorResponse(err)
+	}
 	cursor, err := bucket.Cursor()
-	//
 	if err != nil {
 		return req.CreateErrorResponse(err)
 	}
@@ -88,8 +90,11 @@ func (svc *BucketServiceImpl) Cursor(req *msg.RequestMessage) *msg.ResponseMessa
 func (svc *BucketServiceImpl) Delete(req *msg.RequestMessage) *msg.ResponseMessage {
 	var objectKey string
 	// use the bucket of the authenticated sender
-	bucket := svc.store.GetBucket(req.SenderID)
-	err := utils.Decode(req.Input, &objectKey)
+	bucket, err := svc.store.GetBucket(req.SenderID)
+	if err != nil {
+		return req.CreateErrorResponse(err)
+	}
+	err = utils.Decode(req.Input, &objectKey)
 	if err == nil {
 		err = bucket.Delete(objectKey)
 	}
@@ -99,8 +104,11 @@ func (svc *BucketServiceImpl) Delete(req *msg.RequestMessage) *msg.ResponseMessa
 func (svc *BucketServiceImpl) Get(req *msg.RequestMessage) *msg.ResponseMessage {
 	var objectKey string
 	var raw []byte
-	bucket := svc.store.GetBucket(req.SenderID)
-	err := utils.Decode(req.Input, &objectKey)
+	bucket, err := svc.store.GetBucket(req.SenderID)
+	if err != nil {
+		return req.CreateErrorResponse(err)
+	}
+	err = utils.Decode(req.Input, &objectKey)
 	if err == nil {
 		raw, err = bucket.Get(objectKey)
 	}
@@ -115,8 +123,11 @@ func (svc *BucketServiceImpl) GetMultiple(req *msg.RequestMessage) *msg.Response
 	var raw map[string][]byte = nil
 	result := make(map[string]string)
 
-	bucket := svc.store.GetBucket(req.SenderID)
-	err := utils.Decode(req.Input, &docKeys)
+	bucket, err := svc.store.GetBucket(req.SenderID)
+	if err != nil {
+		return req.CreateErrorResponse(err)
+	}
+	err = utils.Decode(req.Input, &docKeys)
 	if err == nil {
 		raw, err = bucket.GetMultiple(docKeys)
 	}
@@ -129,9 +140,12 @@ func (svc *BucketServiceImpl) GetMultiple(req *msg.RequestMessage) *msg.Response
 }
 
 func (svc *BucketServiceImpl) Set(req *msg.RequestMessage) *msg.ResponseMessage {
-	bucket := svc.store.GetBucket(req.SenderID)
+	bucket, err := svc.store.GetBucket(req.SenderID)
+	if err != nil {
+		return req.CreateErrorResponse(err)
+	}
 	input := bucketstore.SetArgs{}
-	err := utils.Decode(req.Input, &input)
+	err = utils.Decode(req.Input, &input)
 	if err == nil {
 		err = bucket.Set(input.Key, []byte(input.Doc))
 	}
@@ -139,10 +153,13 @@ func (svc *BucketServiceImpl) Set(req *msg.RequestMessage) *msg.ResponseMessage 
 }
 
 func (svc *BucketServiceImpl) SetMultiple(req *msg.RequestMessage) *msg.ResponseMessage {
-	bucket := svc.store.GetBucket(req.SenderID)
+	bucket, err := svc.store.GetBucket(req.SenderID)
+	if err != nil {
+		return req.CreateErrorResponse(err)
+	}
 	var input map[string]string
 	raw := make(map[string][]byte)
-	err := utils.Decode(req.Input, &input)
+	err = utils.Decode(req.Input, &input)
 	if err == nil {
 		for k, v := range input {
 			raw[k] = []byte(v)

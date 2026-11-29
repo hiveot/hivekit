@@ -142,8 +142,9 @@ func NewChainFormation(
 				slog.Warn("NewChainFormation: creating cell failed. Cell ignored",
 					"cellType", cellDef.Type, "err", err.Error())
 			} else {
-				slog.Error("NewChainFormation: creating cell failed. Chain formation failed",
-					"cellType", cellDef.Type, "err", err.Error())
+				err = fmt.Errorf("NewChainFormation: creating cell '%s' failed. Chain formation failed: %w",
+					cellDef.Type, err)
+				slog.Info(err.Error())
 				return nil, err
 			}
 		} else if member == nil || cellDef.NoLink {

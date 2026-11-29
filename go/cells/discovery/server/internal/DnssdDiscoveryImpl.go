@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/grandcat/zeroconf"
+	"github.com/libp2p/zeroconf/v2"
 	"github.com/hiveot/hivekit/go/cells/discovery"
 	"github.com/hiveot/hivekit/go/utils"
 )
@@ -129,8 +129,9 @@ func ServeDnsSD(instanceName string, serviceType string,
 		actualIP, err := net.LookupIP(parts[0])
 		if err != nil {
 			// can't continue without a valid address
-			slog.Error("ServeDnsSD: Provided address is not an IP and cannot be resolved",
-				"address", address, "err", err)
+			err = fmt.Errorf("ServeDnsSD: Provided address '%s' is not a valid IP address: %w",
+				address, err)
+			slog.Info(err.Error()) // show the source of the error in the log
 			return nil, err
 		}
 		ips = []string{actualIP[0].String()}
@@ -161,7 +162,8 @@ func ServeDnsSD(instanceName string, serviceType string,
 		instanceName, serviceType, domain, int(port), textRecord, ifaces)
 
 	if err != nil {
-		slog.Error("ServeDnsSD: Failed to start the zeroconf server", "err", err)
+		err = fmt.Errorf("ServeDnsSD: Failed to start the zeroconf server: %w", err)
+		slog.Info(err.Error())
 	}
 	return server, err
 }

@@ -9,8 +9,8 @@ const SSEPingEvent = "sse-ping"
 
 const (
 	// Hide type of the hiveot HTTP/SSE-SC server
-	SseScClientCellType = "hiveot-ssesc-client"
-	SseScServerCellType = "hiveot-ssesc-server"
+	SseScClientCellType = "hivekit:ssescclient"
+	SseScServerCellType = "hivekit:ssescserver"
 
 	SseScPath = "/hiveot/ssesc"
 

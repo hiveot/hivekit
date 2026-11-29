@@ -3,7 +3,6 @@ package authn_test
 import (
 	"os"
 	"path"
-	"path/filepath"
 	"testing"
 	"time"
 
@@ -16,15 +15,13 @@ import (
 	"github.com/hiveot/hivekit/go/cells/transport/tlsserver"
 	"github.com/hiveot/hivekit/go/testenv"
 	"github.com/hiveot/hivekit/go/utils"
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 var passwdDir = path.Join(os.TempDir(), "hivekit-test", "authn")
 var certsDir = passwdDir
 var defaultHash = authn.PWHASH_ARGON2id
-
-// var authnConfig authn.AuthnConfig
+var adminClientID = "admin"
 
 const unpwFileName = "testunpwstore.passwd"
 
@@ -56,10 +53,14 @@ func startTestAuthnServices(encryption string) (
 	_ = os.MkdirAll(passwdDir, 0700)
 
 	//--- create the authentication service ---
-	authnSvc, err := authn_service.NewAuthnService(certsDir, passwdDir, true)
+	authnSvc, err := authn_service.NewAuthnService("", certsDir, passwdDir)
+	if err == nil {
+		err = authnSvc.GetAdminService().AddClient(adminClientID, "Administrator", api.ClientRoleAdmin)
+	}
 	if err != nil {
 		panic("startTestAuthnServices failed: " + err.Error())
 	}
+
 	// the session manager is a type of authenticator that also checks for
 	// sessions started with login.
 	authenticator := authnSvc.GetSessionManager()
@@ -95,10 +96,6 @@ func TestStartStop(t *testing.T) {
 	httpServer, authnSvc, stopFn := startTestAuthnServices(defaultHash)
 	require.NotNil(t, authnSvc)
 	require.NotNil(t, httpServer)
-
-	//	expect an admin token to be created in the keys dir
-	adminTokenPath := filepath.Join(certsDir, api.DefaultAdminUserID+api.DefaultTokenFileSuffix)
-	assert.FileExists(t, adminTokenPath)
 
 	defer stopFn()
 }

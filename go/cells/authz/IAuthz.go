@@ -6,7 +6,7 @@ import (
 )
 
 // default cell type and instance identification
-const AuthzServiceCellType = "authz"
+const AuthzServiceCellType = "hivekit:authz"
 
 // Authorisation service for authorizing requests based on client roles.
 type IAuthzService interface {

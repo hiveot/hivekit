@@ -166,11 +166,14 @@ func (cc *CursorCache) Release(clientID string, cursorKey string) error {
 	defer cc.mux.Unlock()
 	ci, found := cc.cursorsByKey[cursorKey]
 	if !found {
-		slog.Error("Release. Cursor not found", "clientID", clientID, "cursorKey", cursorKey)
+		err := fmt.Errorf("Release. Cursor not found. clientID='%s', cursorKey='%s'", clientID, cursorKey)
+		slog.Warn(err.Error())
+		//recover as the end result is the same
 		return nil
 	}
 	if ci.OwnerID != clientID {
-		slog.Warn("Release: Cursor belongs to different client",
+		// this is serious
+		slog.Error("Release: Cursor belongs to different client",
 			slog.String("cursorKey", cursorKey),
 			slog.String("ownerID", ci.OwnerID),
 			slog.String("clientID", clientID))
@@ -182,7 +185,7 @@ func (cc *CursorCache) Release(clientID string, cursorKey string) error {
 	if ci.Bucket != nil {
 		err := ci.Bucket.Close()
 		if err != nil {
-			slog.Error("failed closing bucket after releasing cursor", "err", err)
+			slog.Warn("failed closing bucket after releasing cursor", "err", err)
 		}
 	}
 	return nil

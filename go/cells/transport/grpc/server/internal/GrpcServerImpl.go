@@ -144,9 +144,10 @@ func StartGrpcServerImpl(
 	if err != nil {
 		return nil, err
 	}
-	network := "tcp"       // tcp or unix
-	connAddr := parts.Host // host:port or /path
+	network := "tcp"         // tcp or unix
+	listenAddr := parts.Host // host:port, :port or /path
 	subProtocol = api.HiveotGrpcTcpSubprotocol
+
 	connectURL := address
 
 	switch parts.Scheme {
@@ -154,9 +155,9 @@ func StartGrpcServerImpl(
 		subProtocol = api.HiveotGrpcUnixSubprotocol
 		network = "unix"
 		// start listening on unix sockets. Make sure the directory exists and the socket file doesn't.
-		connAddr = parts.Path
-		socketDir := filepath.Dir(connAddr)
-		_ = os.Remove(connAddr)
+		listenAddr = parts.Path
+		socketDir := filepath.Dir(listenAddr)
+		_ = os.Remove(listenAddr)
 		err = os.MkdirAll(socketDir, 0700)
 		if err != nil {
 			return nil, err
@@ -166,17 +167,24 @@ func StartGrpcServerImpl(
 		subProtocol = api.HiveotGrpcTcpSubprotocol
 		// DNS prefix uses extra 'domain' slash, remove it
 		// url.Parse thinks the remainder is a path, so manually remove the slash
-		connAddr = strings.TrimPrefix(parts.Path, "/")
+		listenAddr = strings.TrimPrefix(parts.Path, "/")
 		network = "tcp"
-		connectURL = address
+		// if listenAddr only has a port then add the outboundIP in the connectURL.
+		if strings.HasPrefix(listenAddr, ":") {
+			ipAddr := utils.GetOutboundIP("").String()
+			connectURL = fmt.Sprintf("dns:///%s%s", ipAddr, listenAddr)
+		}
 	default:
 		subProtocol = api.HiveotGrpcTcpSubprotocol
 		network = "tcp"
+		ipAddr := utils.GetOutboundIP("").String()
 		if parts.Host == "" {
-			connectURL = fmt.Sprintf("dns:///%s%s", utils.GetOutboundIP("").String(), address)
-			connAddr = ":"
+			connectURL = fmt.Sprintf("dns:///%s%s", ipAddr, address)
+			listenAddr = ":"
+		} else if strings.HasPrefix(listenAddr, ":") {
+			connectURL = fmt.Sprintf("dns:///%s%s", ipAddr, listenAddr)
 		} else {
-			connAddr = parts.Host
+			listenAddr = parts.Host
 			connectURL = address
 		}
 	}
@@ -190,6 +198,6 @@ func StartGrpcServerImpl(
 		subprotocol:         subProtocol,
 	}
 
-	err = srv.startServing(network, connAddr)
+	err = srv.startServing(network, listenAddr)
 	return srv, err
 }

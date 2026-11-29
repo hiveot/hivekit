@@ -5,8 +5,8 @@ import (
 )
 
 const (
-	HttpBasicClientCellType  = "http-basic-client"
-	HttpBasicServerCellType  = "http-basic-server"
+	HttpBasicClientCellType  = "hivekit:httpbasicclient"
+	HttpBasicServerCellType  = "hivekit:httpbasicserver"
 	WotHttpBasicProtocolType = "http-basic"
 	WotHttpBasicSubprotocol  = ""
 	WotHttpBasicUrlScheme    = "https"

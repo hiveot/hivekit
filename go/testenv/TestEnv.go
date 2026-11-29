@@ -39,8 +39,8 @@ var TestUDSPath = "/tmp/hivekit/testenv.socket"
 
 var TestGrpcUnixURL = "unix://" + TestUDSPath
 
-var TestGrpcTcpURL = fmt.Sprintf("tcp://localhost:%d", TestGrpcDnsPort)
-var TestGrpcDnsURL = fmt.Sprintf("dns:///localhost:%d", TestGrpcDnsPort)
+var TestGrpcTcpURL = fmt.Sprintf("tcp://:%d", TestGrpcDnsPort)
+var TestGrpcDnsURL = fmt.Sprintf("dns:///:%d", TestGrpcDnsPort)
 
 // alt UDS using TCP socket
 // var TestUDSPath = ":8899"
@@ -50,7 +50,7 @@ var TestGrpcDnsURL = fmt.Sprintf("dns:///localhost:%d", TestGrpcDnsPort)
 
 // var DefaultProtocol = api.HiveotGrpcUnixProtocolType
 
-var DefaultProtocol = api.HiveotGrpcTcpProtocolType
+var DefaultProtocol = api.HiveotGrpcDnsProtocolType
 
 // var DefaultProtocol = api.HiveotSseScProtocolType
 
@@ -195,7 +195,8 @@ func (testEnv *TestEnv) NewConnectedConsumer(clientID string, role string) (
 	if err != nil {
 		panic("Connection failed unexpectedly: " + err.Error())
 	}
-
+	// some protocols need time to startup background processes
+	time.Sleep(time.Millisecond * 10)
 	return co, cl, token
 }
 
@@ -380,7 +381,7 @@ func (testEnv *TestEnv) StartTestServer(protocol string) (srv api.ITransportServ
 		serverCert := testEnv.CertBundle.ServerCert
 		caCert := testEnv.CertBundle.CaCert
 		srv, err = grpc_server.NewHiveotGrpcServer(
-			TestGrpcDnsURL, serverCert, caCert, testEnv.TestAuthn)
+			TestGrpcTcpURL, serverCert, caCert, testEnv.TestAuthn)
 
 	case api.HiveotGrpcUnixProtocolType:
 		serverCert := testEnv.CertBundle.ServerCert

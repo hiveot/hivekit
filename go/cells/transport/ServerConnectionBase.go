@@ -366,15 +366,26 @@ func (base *ServerConnectionBase) SendRequest(
 // If this returns an error then no response was sent.
 func (base *ServerConnectionBase) SendResponse(resp *msg.ResponseMessage) (err error) {
 
-	slog.Info("SendResponse (server->client)",
-		slog.String("clientID", base.ClientID),
-		slog.String("correlationID", resp.CorrelationID),
-		slog.String("operation", resp.Operation),
-		slog.String("name", resp.Name),
-		slog.String("status", resp.Status),
-		slog.String("type", resp.MessageType),
-		slog.String("senderID", resp.SenderID),
-	)
+	if resp.Error == nil {
+		slog.Info("SendResponse (server->client)",
+			slog.String("clientID", base.ClientID),
+			slog.String("correlationID", resp.CorrelationID),
+			slog.String("operation", resp.Operation),
+			slog.String("name", resp.Name),
+			slog.String("status", resp.Status),
+			slog.String("senderID", resp.SenderID),
+		)
+	} else {
+		slog.Warn("SendResponse (server->client)",
+			slog.String("clientID", base.ClientID),
+			slog.String("correlationID", resp.CorrelationID),
+			slog.String("operation", resp.Operation),
+			slog.String("name", resp.Name),
+			slog.String("status", resp.Status),
+			slog.String("error", resp.Error.String()),
+			slog.String("senderID", resp.SenderID),
+		)
+	}
 
 	raw, _ := base.messageEncoder.EncodeResponse(resp)
 	err = base.sendRaw(msg.MessageTypeResponse, raw)

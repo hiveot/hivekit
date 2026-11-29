@@ -6,7 +6,7 @@ import (
 )
 
 // The default instance ID of the digital twin service
-const DigitwinServiceCellType = "hiveot:digitwin"
+const DigitwinServiceCellType = "hivekit:digitwin"
 
 // the prefix used for digital twins
 const DigitwinIDPrefix = "dtw:"

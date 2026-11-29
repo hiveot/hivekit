@@ -250,10 +250,10 @@ func NewTransportClientFactory(
 		}
 	}
 	// set auth token and cert, when available, and activate the connection.
+	slog.Info("NewTransportClientFactory: connecting with clientID", "clientID", env.ClientID)
 	token, _ := env.GetAuthToken()
-	if token != "" {
-		err = tpcl.SetAuthToken(env.ClientID, token, wot.SecSchemeBearer)
-	}
+	err = tpcl.SetAuthToken(env.ClientID, token, wot.SecSchemeBearer)
+
 	clientCert, _ := env.GetClientCert("")
 	if clientCert != nil {
 		tpcl.SetClientCert(clientCert)

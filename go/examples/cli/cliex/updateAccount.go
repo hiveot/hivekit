@@ -126,8 +126,7 @@ func (app *Cliex) AddDeviceAccount(clientID string, displayName string) error {
 	// 3. Create and save the TLS cert
 	if certsDir != "" {
 		certsCl := certs_client.NewCertsClient(certs.CertsServiceCellType, app.co)
-		x509Cert, err := certsCl.CreateClientCert(
-			clientID, api.ClientRoleDevice, 0, privKey.Public())
+		x509Cert, err := certsCl.CreateClientCert(clientID, 0, privKey.Public())
 
 		if err == nil {
 			tlsCert := utils.X509CertToTLS(x509Cert, privKey)

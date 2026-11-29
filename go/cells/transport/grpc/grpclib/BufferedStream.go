@@ -117,6 +117,8 @@ func (bs *BufferedStream) _sendLoop() {
 
 // Close the stream and buffered channels
 func (bs *BufferedStream) Close() {
+	bs.mux.Lock()
+	defer bs.mux.Unlock()
 	if !bs.isConnected.Load() {
 		return
 	}

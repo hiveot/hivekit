@@ -5,8 +5,7 @@ import (
 	"github.com/hiveot/hivekit/go/api/msg"
 )
 
-const ValueCacheCellType = "valuecache"
-const ValueCacheDefaultThingID = "valuecache"
+const ValueCacheCellType = "hivekit:valuecache"
 
 // The default thingID of this vcache for messaging (if any)
 // const DefaultVCacheThingID = "vcache"  - does not handle requests for itself

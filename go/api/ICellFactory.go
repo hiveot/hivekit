@@ -60,7 +60,8 @@ type ICellFactory interface {
 	// Provide the means to authenticate incoming connections.
 	// Intended for transport server cells.
 	// This returns a proxy stub that can be updated with SetAuthenticator.
-	// If no authenticator is set the this proxy fails all authentication attempts.
+	// If no authenticator is set the this proxy fails all authentication attempts
+	// and GetRole() returns no role.
 	//
 	// SetAuthenticator is called by the authn cell when it is created.
 	GetAuthenticator() IAuthenticator

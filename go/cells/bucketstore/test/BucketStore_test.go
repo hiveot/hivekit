@@ -136,7 +136,7 @@ func createTD(id string) *wot.TD {
 func addDocs(store bucketstore.IBucketStore, bucketID string, count int) error {
 	slog.Info(fmt.Sprintf("Adding %d documents", count))
 	const batchSize = 50000
-	bucket := store.GetBucket(bucketID)
+	bucket, _ := store.GetBucket(bucketID)
 
 	// these docs have values used for testing
 	err := bucket.Set(doc1ID, doc1)
@@ -173,7 +173,7 @@ func addDocs(store bucketstore.IBucketStore, bucketID string, count int) error {
 			}
 			// next batch
 			docs = make(map[string][]byte)
-			bucket = store.GetBucket(bucketID)
+			bucket, _ = store.GetBucket(bucketID)
 			iBatch = 0
 		}
 
@@ -186,7 +186,7 @@ func addDocs(store bucketstore.IBucketStore, bucketID string, count int) error {
 }
 
 func startServer(t *testing.T) (bucketstore.IBucketStoreService, func(), error) {
-	m, err := bucketstore_service.NewBucketStoreService(storageLocation, testBackendType)
+	m, err := bucketstore_service.NewBucketStoreService("", storageLocation, testBackendType)
 	require.NoError(t, err)
 	return m, func() {
 		m.Stop()
@@ -263,7 +263,8 @@ func TestWriteRead(t *testing.T) {
 	assert.NoError(t, err)
 	err = addDocs(store, testBucketID, 3)
 
-	bucket := store.GetBucket(testBucketID)
+	bucket, err := store.GetBucket(testBucketID)
+	assert.NoError(t, err)
 	assert.NotNil(t, bucket)
 
 	require.NoError(t, err)
@@ -301,7 +302,7 @@ func TestWriteRead(t *testing.T) {
 	}
 
 	require.NoError(t, err)
-	bucket = store.GetBucket(testBucketID)
+	bucket, err = store.GetBucket(testBucketID)
 	assert.NotNil(t, bucket)
 
 	// Read and compare
@@ -349,7 +350,7 @@ func TestWriteBadData(t *testing.T) {
 	store, err := openNewStore(storageLocation)
 	require.NoError(t, err)
 	defer store.Close()
-	bucket := store.GetBucket(testBucketID)
+	bucket, _ := store.GetBucket(testBucketID)
 	defer bucket.Close()
 	// not json
 	err = bucket.Set(doc1ID, []byte("not-json"))
@@ -372,7 +373,7 @@ func TestWriteReadMultiple(t *testing.T) {
 	err = addDocs(store, testBucketID, 3)
 	require.NoError(t, err)
 
-	bucket := store.GetBucket(testBucketID)
+	bucket, _ := store.GetBucket(testBucketID)
 	assert.NotNil(t, bucket)
 	defer store.Close()
 	defer bucket.Close() // last defer completes first
@@ -416,7 +417,7 @@ func TestSeek(t *testing.T) {
 	// give this some time to settle so there isn't a modification during iteration
 	time.Sleep(time.Millisecond * 1)
 
-	bucket := store.GetBucket(testBucketID)
+	bucket, _ := store.GetBucket(testBucketID)
 	require.NotNil(t, bucket)
 	defer bucket.Close()
 
@@ -496,7 +497,7 @@ func TestPrevNextN(t *testing.T) {
 	require.NoError(t, err)
 	err = addDocs(store, testBucketID, count)
 	require.NoError(t, err)
-	bucket := store.GetBucket(testBucketID)
+	bucket, _ := store.GetBucket(testBucketID)
 	require.NotNil(t, bucket)
 	defer store.Close()
 	defer bucket.Close()

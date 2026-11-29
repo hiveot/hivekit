@@ -3,7 +3,6 @@ package internal
 import (
 	"context"
 	"crypto/x509"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -208,7 +207,7 @@ func (cl *WssTransportClientImpl) Connect() error {
 	bearerToken, secScheme := cl.GetAuthToken()
 	_ = secScheme
 	if clientID == "" && clientCert == nil {
-		err := errors.New("Connect: Missing auth client/token and no client cert")
+		err := fmt.Errorf("Connect: Missing auth client/token or cert for clientID '%s'", clientID)
 		slog.Error(err.Error())
 		return err
 	}
@@ -343,8 +342,13 @@ func (cl *WssTransportClientImpl) SendRequest(
 			err2 = fmt.Errorf("SendRequest <- timeout: %w", err2)
 			resp = req.CreateErrorResponse(err2)
 		} else {
-			slog.Info("SendRequest <- received response",
-				"correlationID", req.CorrelationID)
+			if resp.Error != nil {
+				slog.Warn("SendRequest <- received error response",
+					"correlationID", req.CorrelationID, "err", resp.Error.String())
+			} else {
+				slog.Info("SendRequest <- received response",
+					"correlationID", req.CorrelationID)
+			}
 		}
 		_ = replyTo(resp)
 	}()

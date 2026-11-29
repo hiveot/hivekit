@@ -74,17 +74,19 @@ func (svc *AuthnServiceImpl) Stop() {
 
 // Create a ready-to-use authentication service.
 //
-// This service provides both admin and user services.
+// This service provides both administration and user services.
 // Call Start() to publish ther TDs.
 //
 //	tokensDir with the location to store auth tokens
 //	storageDir with the location to store the and accounts file
-//	createAdmin flag, create a default admin account and new token
-func NewAuthnServiceImpl(tokensDir string, storageDir string, createAdmin bool) (
+func NewAuthnServiceImpl(thingID string, tokensDir string, storageDir string) (
 	*AuthnServiceImpl, error) {
 
 	passwdFile := filepath.Join(storageDir, authn.DefaultAuthnStoreFile)
 	hashAlgo := authn.PWHASH_ARGON2id
+	if thingID == "" {
+		thingID = authn.AuthnServiceCellType
+	}
 
 	authnStore, err := authn_filestore.OpenAuthnFileStore(passwdFile, hashAlgo)
 	if err != nil {
@@ -96,7 +98,7 @@ func NewAuthnServiceImpl(tokensDir string, storageDir string, createAdmin bool) 
 		return nil, err
 	}
 
-	adminSvc, err := NewAuthnAdminServiceImpl(authnStore, sessionManager, createAdmin)
+	adminSvc, err := NewAuthnAdminServiceImpl(authnStore, sessionManager)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +113,7 @@ func NewAuthnServiceImpl(tokensDir string, storageDir string, createAdmin bool) 
 	// If this becomes an issue then maybe add 'hasThing(id)' to the cell base. Trying to
 	// keep the base small though.
 	authnSvc := &AuthnServiceImpl{
-		ExposedThing:   thing.NewExposedThing(authn.AuthnAdminServiceCellType, nil),
+		ExposedThing:   thing.NewExposedThing(thingID, nil),
 		authnStore:     authnStore,
 		adminSvc:       adminSvc,
 		sessionManager: sessionManager,

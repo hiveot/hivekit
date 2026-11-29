@@ -28,11 +28,12 @@ func startService(t *testing.T, certValidity time.Duration) (certs.ICertsService
 	os.RemoveAll(testenv.TestHome)
 	env := api.NewAppEnvironment(testenv.TestHome, false)
 	cfg := &certs.CertsConfig{
-		AdminCertValidity:  certValidity,
 		CACertValidity:     certValidity,
 		ServerCertValidity: certValidity,
 	}
-	svc, err := certs_service.NewCertsService(env, cfg)
+	svc, err := certs_service.NewCertsService("", env, cfg, func(clientID string) string {
+		return api.ClientRoleViewer
+	})
 	require.NoError(t, err)
 	return svc, err
 }
@@ -91,7 +92,7 @@ func TestCertClient(t *testing.T) {
 
 	// first test with a directly created cert
 	clientCert1, err := svc.CreateClientCert(
-		clientID, api.ClientRoleViewer, time.Hour, privKey.Public())
+		clientID, time.Hour, privKey.Public())
 	require.NoError(t, err)
 	err = svc.VerifyClientCert(clientID, clientCert1)
 	assert.NoError(t, err)
@@ -100,7 +101,7 @@ func TestCertClient(t *testing.T) {
 	certsThingID = svc.GetID()
 	tp := testenv.NewTestTransport(clientID, svc)
 	cl := certs_client.NewCertsClient(certsThingID, tp)
-	clientCert2, err := cl.CreateClientCert(clientID, api.ClientRoleViewer, time.Hour, privKey.Public())
+	clientCert2, err := cl.CreateClientCert(clientID, time.Hour, privKey.Public())
 	require.NoError(t, err)
 	err = svc.VerifyClientCert(clientID, clientCert2)
 	assert.NoError(t, err)
@@ -125,7 +126,7 @@ func TestServerCert(t *testing.T) {
 	// the validity of the new cert must be just under an hour
 	serverCert2, err := svc.GetServerCert("")
 	require.NoError(t, err)
-	validFor := serverCert2[0].NotAfter.Sub(time.Now())
+	validFor := time.Until(serverCert2[0].NotAfter)
 	assert.Less(t, validFor, time.Hour)
 	assert.Greater(t, validFor, time.Minute*50)
 

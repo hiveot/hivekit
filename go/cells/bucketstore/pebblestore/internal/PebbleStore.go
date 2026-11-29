@@ -67,13 +67,14 @@ func (store *PebbleStore) Close() error {
 
 // GetBucket returns a bucket with the given ID.
 // If the bucket doesn't yet exist it will be created.
-func (store *PebbleStore) GetBucket(bucketID string) (bucket bucketstore.IBucket) {
+func (store *PebbleStore) GetBucket(bucketID string) (bucketstore.IBucket, error) {
 	if store.IsClosed() {
-		return nil
+		err := fmt.Errorf("GetBucket '%s'. Store is closed", bucketID)
+		return nil, err
 	}
-	pb := NewPebbleBucket(bucketID, store.pebbleDB)
+	pb, err := NewPebbleBucket(bucketID, store.pebbleDB)
 
-	return pb
+	return pb, err
 }
 
 // Return the location of the store
@@ -134,7 +135,8 @@ func OpenPebbleStore(storeDirectory string) (*PebbleStore, error) {
 	pebbleDB, err := pebble.Open(storeDirectory, options)
 
 	if err != nil {
-		slog.Error("failed to open bucket store", "directory", storeDirectory, "err", err)
+		err = fmt.Errorf("OpenPebbleStore failed: %w", err)
+		slog.Info(err.Error())
 		return nil, err
 	}
 	version := pebbleDB.FormatMajorVersion()
@@ -142,10 +144,9 @@ func OpenPebbleStore(storeDirectory string) (*PebbleStore, error) {
 	stats := pebble.CheckLevelsStats{}
 	err = pebbleDB.CheckLevels(&stats)
 	if err != nil {
-		slog.Error("PebbleStore.open DB.CheckLevels failed: ", "err", err.Error())
+		slog.Warn("OpenPebbleStore. DB.CheckLevels failed: ", "err", err.Error())
 	}
 	dataSize = int64(metrics.WAL.Size)
-	_ = err
 	slog.Info("pebble bucket store opened",
 		slog.String("path", storeDirectory),
 		slog.Uint64("FormatMajorVersion", uint64(version)),

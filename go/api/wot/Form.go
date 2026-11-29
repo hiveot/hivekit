@@ -52,7 +52,8 @@ func (f Form) GetOperation() string {
 func (f Form) GetOperations() []string {
 	val := f["op"]
 	if val == nil {
-		slog.Error("Form operation is not set")
+		err := fmt.Errorf("Form has no operation. ")
+		slog.Warn(err.Error())
 		return nil
 	}
 	if valStr, ok := val.(string); ok {

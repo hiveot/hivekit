@@ -10,7 +10,7 @@ const (
 	// TODO: log to syslog
 	// LoggingBackendSyslog = "syslog"
 )
-const LoggingServiceCellType = "logging"
+const LoggingServiceCellType = "hivekit:logging"
 
 // ILoggingService logging service interface.
 type ILoggingService interface {

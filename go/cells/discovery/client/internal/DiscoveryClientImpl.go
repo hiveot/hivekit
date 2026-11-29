@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/grandcat/zeroconf"
 	"github.com/hiveot/hivekit/go/api"
 	"github.com/hiveot/hivekit/go/api/wot"
 	"github.com/hiveot/hivekit/go/cells"
 	"github.com/hiveot/hivekit/go/cells/discovery"
+	"github.com/libp2p/zeroconf/v2"
 	"github.com/teris-io/shortid"
 )
 
@@ -277,16 +277,16 @@ func (cl *DiscoveryClientImpl) locateDirectory(tdURL string, maxWaitTime time.Du
 	return tdoc
 }
 
-// Locate the gateway TD to use.
-// This uses thing discovery to search for a record of type "gateway".
-// WoT doesn't specify the use of gateways so this is HiveOT only.
-func (cl *DiscoveryClientImpl) locateGateway(maxWaitTime time.Duration) (gwTD *wot.TD) {
+// // Locate the gateway TD to use.
+// // This uses thing discovery to search for a record of type "gateway".
+// // WoT doesn't specify the use of gateways so this is HiveOT only.
+// func (cl *DiscoveryClientImpl) locateGateway(maxWaitTime time.Duration) (gwTD *wot.TD) {
 
-	// if a TD URL is offered then work with it.
-	// no URL offered or it doesn't work so go find one that can be read.
-	gwTD = cl.DiscoverFirstTD("", discovery.DISCO_TYPE_GATEWAY, maxWaitTime)
-	return gwTD
-}
+// 	// if a TD URL is offered then work with it.
+// 	// no URL offered or it doesn't work so go find one that can be read.
+// 	gwTD = cl.DiscoverFirstTD("", discovery.DISCO_TYPE_GATEWAY, maxWaitTime)
+// 	return gwTD
+// }
 
 // NewDiscoveryClientImpl returns a ready-to-use discovery client.
 //
@@ -314,11 +314,11 @@ func NewDiscoveryClientImpl(
 
 	// If a directory TD URL is provided, download its TD
 	dirTD := env.GetDirTD()
-	if dirTD == nil && env.DirTDURL != "" {
-		dirTD, _, err = LoadTD(env.DirTDURL, cl.rootCAs)
+	if dirTD == nil && env.TDDURL != "" {
+		dirTD, _, err = LoadTD(env.TDDURL, cl.rootCAs)
 		if err == nil {
 			slog.Info("NewDiscoveryClientImpl. Directory TD downloaded successfully",
-				"dirURL", env.DirTDURL, "thingID", dirTD.ID)
+				"dirURL", env.TDDURL, "thingID", dirTD.ID)
 			env.SetDirTD(dirTD)
 		}
 	}

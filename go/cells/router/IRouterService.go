@@ -6,8 +6,7 @@ import (
 	"github.com/hiveot/hivekit/go/api"
 )
 
-const RouterCellType = "router"
-const RouterDefaultThingID = "router"
+const RouterCellType = "hivekit:router"
 
 // Interface of the stand-alone device router service.
 type IRouterService interface {
@@ -41,19 +40,22 @@ type IRouterService interface {
 	// when creating a new connection. This is typically bearer token or client cert.
 	AddCredentials(thingID string, clientID string, secret string, secScheme string) error
 
-	// Remove the secret to access a Thing.
-	// The TD of the thing has to be available.
-	RemoveCredentials(thingID string) error
+	// Provide the URL of the first server the router has connected to.
+	// GetServerURL() (string, bool)
 
 	// Return a flag indicating whether the credentials are set for a Thing
 	// The TD of the thing has to be available.
 	HasCredentials(thingID string) (credType string, found bool)
 
+	// Remove the secret to access a Thing.
+	// The TD of the thing has to be available.
+	RemoveCredentials(thingID string) error
+
+	// Enable/disable auto reconnect for new connections
+	SetAutoReconnect(enable bool)
+
 	// Set the default client certificate the router can use to authenticate new
 	// client connections.
 	// See also AddDeviceCredential() for a per-device authentication.
 	SetClientCert(*tls.Certificate)
-
-	// Enable/disable auto reconnect for new connections
-	SetAutoReconnect(enable bool)
 }

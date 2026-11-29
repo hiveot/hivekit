@@ -8,7 +8,7 @@ This supports self-signed certificates and 3rd party certificate providers such 
 
 This service is in alpha. It has basic functionality but breaking changes can be expected.
 
-(*) The Lets-encrypt provider currently simply serves the server TLS certificate that the administrator obtained from lets-encrypt. It does not (yet) manage the certificates using lets-encrypt directly.
+(*) The Lets-Encrypt provider currently simply serves the server TLS certificate that the administrator obtained from lets-encrypt. It does not (yet) manage the certificates using lets-encrypt directly.
 
 
 ## Summary
@@ -66,7 +66,9 @@ Invoking the CreateClientCert method must be done using an application that ensu
 
 ## Usage
 
-Prerequisite: To have permissions to read the certificates created by this service, the application must run as the same user as this service, or the certificate files ownership must be changed to that of the hivekit application if it differs.
+Prerequisite: To have permissions to read the certificates created by this service, the application must run as the same user as this service, or the certificate files ownership must be changed to that of the application if it differs.
+
+To run a server either install its certificate manually or create a self signed server certificate during factory instantiation. 
 
 ### Manual Instantiation
 
@@ -79,7 +81,7 @@ svc := certs_service.NewCertsService(certDir)
 
 ### Factory Instantiation
 
-The certificate service can be added to the cell factory using the 'certs_service.NewCertsServiceFactory' method and the certs.CertsServiceCellType as the cell type. This enables admin access to manage CA and server certificate configuration. Intended for gateways but can also be used on stand-alone devices.
+The certificate service can be added to the cell factory using the 'certs_service.NewCertsServiceFactory' method and the certs.CertsServiceCellType as the cell type. 
 
 When used in a recipe running a server, a certificate is needed before the server starts. Therefore initialization and linking need to happen at different places in the recipe. The solution is to include this service twice, once before the server is started and once after. The factory will return the same instance the second time it is used. The first instance should have the "NoLink:true" parameter set in the recipe. This instructs the recipe to initialize the service but not link it.
 

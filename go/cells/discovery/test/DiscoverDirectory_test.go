@@ -102,7 +102,7 @@ func TestDiscoverGetDirectoryTD(t *testing.T) {
 
 	// discover and read the directory on start. This sets env.DirectoryURL
 	appEnv := api.NewAppEnvironment("", false)
-	appEnv.DirTDURL = tddURL
+	appEnv.TDDURL = tddURL
 	cl, err := discovery_client.NewDiscoveryClient(appEnv, true)
 	require.NoError(t, err)
 

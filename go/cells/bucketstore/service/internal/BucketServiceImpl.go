@@ -70,7 +70,7 @@ func (svc *BucketServiceImpl) Stop() {
 // or "" for testing with in-memory storage.
 //
 // location is the bucket storage file, directory or URL depending on the type
-func NewBucketServiceImpl(location string, storeType string) (svc *BucketServiceImpl, err error) {
+func NewBucketServiceImpl(thingID string, location string, storeType string) (svc *BucketServiceImpl, err error) {
 
 	slog.Info("Start: Starting bucketstore service")
 	var store bucketstore.IBucketStore
@@ -94,7 +94,9 @@ func NewBucketServiceImpl(location string, storeType string) (svc *BucketService
 	}
 
 	// this service is a singleton that exposes multiple service things
-	thingID := bucketstore.BucketStoreCellType
+	if thingID == "" {
+		thingID = bucketstore.BucketStoreCellType
+	}
 	svc = &BucketServiceImpl{
 		HiveCellBase: cells.NewHiveCellBase(thingID),
 		location:     location,

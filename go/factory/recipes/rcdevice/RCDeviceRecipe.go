@@ -61,7 +61,7 @@ func (r *RCDeviceRecipe) GetClient() api.ITransportClient {
 	return cell.(api.ITransportClient)
 }
 
-// Run the recipe until a signal is received
+// Start the recipe until a signal is received
 func (r *RCDeviceRecipe) Run() {
 	r.Start()
 	defer r.Stop()
@@ -99,8 +99,19 @@ func (r *RCDeviceRecipe) Stop() {
 // To add the device the the gateway directory, it should publish its TD on Start.
 // Invoke Start on the recipe to run the device.
 //
+// The recipe Transport Client cell uses env.ClientID, the auth token or clientCert to connect
+// to the server. If no clientID is set then it is set to the appID, eg the binary name.
+//
+// While this recipe is also a hive cell, requests passed to it are currently ignored as
+// this represents a server, not a client.
+//
 // * support AppEnvironment commandline options
+//   - use appID binary name as the default clientID
+//   - if client is provided use this instead
+//
 // * load CA and client certificate, and auth token if found
+//   - the client cert and/or token have the clientID in their name.
+//
 // * auto-discovery gateway/hub server URL if not provided
 // * use gateway TD if available, fallback to serverURL scheme for protocol
 // * enable auto-reconnect
@@ -110,22 +121,25 @@ func (r *RCDeviceRecipe) Stop() {
 //	eThing is an optional exposed thing which will be included at the end of the
 //	 chain and will receive requests and emit notifications.
 //	 It will be started when this recipe start is called.
+//	 Request to write a TD to the directory are passed to the server .
 //
 // This returns the recipe, which can be used like any other cell.
 func NewRCDeviceRecipe(env *api.AppEnvironment, eThing api.IHiveCell) (
 	r *RCDeviceRecipe, f api.ICellFactory, err error) {
 
+	if env.ClientID == "" {
+		env.ClientID = env.AppID
+	}
+
 	f = factory_service.NewCellFactory(env, nil)
 	chain := RCDeviceChain
-	// FIXME: recipe doesnt pass requests to chain so it can't be used
-	// as the sink itself.
+
 	formation, err := factory_service.NewChainFormation(f, chain, eThing, false)
 	if err != nil {
 		return nil, nil, err
 	}
 	// Set the transport client of the recipe as the request sink of the eThing,
 	// so that it can publish its TD.
-	// FIXME: this wouldnt be neccesary if this can be a notification
 	if eThing != nil {
 		tpClient, _ := f.GetCell(clients.TransportClientCellType).(api.ITransportClient)
 		eThing.SetRequestSink(tpClient)

@@ -144,7 +144,7 @@ func (m *ValueCacheService) WriteValue(notif *msg.NotificationMessage) {
 // NewValueCacheService creates a ready-to-use instance of the value cache service.
 func NewValueCacheService() (*ValueCacheService, error) {
 
-	thingID := vcacheapi.ValueCacheDefaultThingID
+	thingID := vcacheapi.ValueCacheCellType
 	svc := &ValueCacheService{
 		HiveCellBase: cells.NewHiveCellBase(thingID),
 		store:        *NewVCacheStore(),

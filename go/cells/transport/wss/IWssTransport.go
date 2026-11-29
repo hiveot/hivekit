@@ -4,14 +4,14 @@ import "github.com/hiveot/hivekit/go/api"
 
 const (
 	// Hiveot websocket sub-protocol
-	HiveotWebsocketClientCellType = "hiveot-wss-client"
-	HiveotWebsocketServerCellType = "hiveot-wss-server"
+	HiveotWebsocketClientCellType = "hivekit:wssclient"
+	HiveotWebsocketServerCellType = "hivekit:wssserver"
 	HiveotWebsocketServerThingID  = HiveotWebsocketServerCellType
 	HiveotWebsocketPath           = "/hiveot/wss"
 
 	// WoT websocket sub-protocol
-	WotWebsocketClientCellType = "wot-wss-client"
-	WotWebsocketServerCellType = "wot-wss-server"
+	WotWebsocketClientCellType = "hivekit:wotwssclient"
+	WotWebsocketServerCellType = "hivekit:wotwssserver"
 	WotWebsocketServerThingID  = WotWebsocketServerCellType
 	WotWebsocketPath           = "/wot/wss"
 )

@@ -35,7 +35,9 @@ type TLSServerImpl struct {
 	// HTTP authentication handler.
 	authRequestHandler func(req *http.Request) (clientID string, err error)
 
-	config     *TLSServerConfig
+	config *TLSServerConfig
+
+	// Full URL needed to connect to this server
 	connectURL string
 
 	// the actual golang HTTP/TLS server
@@ -113,7 +115,15 @@ func (m *TLSServerImpl) SetAuthenticator(authenticator api.IAuthenticator) {
 func (m *TLSServerImpl) startTLS() (err error) {
 	var tlsConf *tls.Config
 	cfg := m.config
-	m.connectURL = fmt.Sprintf("https://%s:%d", cfg.Address, cfg.Port)
+
+	// Without a provided address the server will listen on all interfaces.
+	// However connectURL is for use by consumers that need a reachable address. Therefore
+	// use the external facing address if the provided one is empty.
+	connectAddr := cfg.Address
+	if connectAddr == "" {
+		connectAddr = utils.GetOutboundIP("").String()
+	}
+	m.connectURL = fmt.Sprintf("https://%s:%d", connectAddr, cfg.Port)
 
 	slog.Info("Start: Starting 'httpserver' transport server",
 		"address", cfg.Address, "port", cfg.Port)
@@ -201,9 +211,12 @@ func (m *TLSServerImpl) Stop() {
 
 // NewTLSServerImpl creates a ready to use TLS server instance.
 //
-// config MUST have been configured with a CA and server certificate unless
-// NoTLS is set.
-// authenticator for http requests. nil for refusing all protected routes
+// The listening address is optional. If no address is provided this will listen on
+// all available endpoints. If no address is provided then GetConnectURL() will return
+// the outbound address.
+//
+//	config MUST have been configured with a CA and server certificate unless NoTLS is set.
+//	authenticator for http requests. nil for refusing all protected routes
 func NewTLSServerImpl(
 	config *TLSServerConfig, authenticator api.IAuthenticator) (*TLSServerImpl, error) {
 

@@ -162,12 +162,19 @@ func (svc *LoggingServiceImpl) Stop() {
 
 // NewLoggingServiceImpl creates a ready-to-use instance of the logging service.
 //
+//	thingID is the service thingID for publication or "" for default
+//
 // config is the default service configuration.
 func NewLoggingServiceImpl(
-	config logging.LoggingConfig) (*LoggingServiceImpl, error) {
+	thingID string, config logging.LoggingConfig) (*LoggingServiceImpl, error) {
 
 	slog.Info("StartLoggingServiceImpl: Starting logging service")
-	thingID := config.ThingID
+	if thingID == "" {
+		thingID = config.ThingID
+	}
+	if thingID == "" {
+		thingID = logging.LoggingServiceCellType
+	}
 	svc := &LoggingServiceImpl{
 		HiveCellBase: cells.NewHiveCellBase(thingID),
 		Config:       config,

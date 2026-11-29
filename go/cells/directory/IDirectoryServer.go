@@ -2,7 +2,6 @@ package directory
 
 import (
 	_ "embed"
-	"errors"
 
 	"github.com/hiveot/hivekit/go/api"
 	"github.com/hiveot/hivekit/go/api/wot"
@@ -12,7 +11,8 @@ import (
 //
 //go:embed "directory-td.json"
 var DirectoryTDJson []byte
-var TDNotFoundError = errors.New("TD Not Found")
+
+// var TDNotFoundError = errors.New("TD Not Found")
 
 // property, event and action names
 const (
@@ -26,11 +26,11 @@ const (
 	// DirectoryServiceCellType identifies the directory service type
 	// for cells and @type in its TD.
 	// Note that the TD also includes the "ThingDirectory" in @type as per specification.
-	DirectoryServiceCellType = "hiveot:directory"
+	DirectoryServiceCellType = "hivekit:directory"
 
 	// DirectoryHttpCellType identifies the http API for the directory service
 	// Place this service before any middleware so that requests are logged and authorized.
-	DirectoryHttpCellType = "directory-http"
+	DirectoryHttpCellType = "hivekit:directory:http"
 )
 
 // Default limit in retrieving things

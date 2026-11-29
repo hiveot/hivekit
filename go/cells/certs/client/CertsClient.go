@@ -25,12 +25,16 @@ type CertsClient struct {
 
 // Request the creation of a client certificate.
 // The caller must create and save it as a TLS cert.
+//
+//	clientID identifies the authentication accountID of the client
+//	validity is the time the certificate is valid for. 0 for default.
+//	pubKey is the client's public key to include in the certificate.
 func (cl *CertsClient) CreateClientCert(
-	clientID string, role string, validity time.Duration,
+	clientID string, validity time.Duration,
 	pubKey crypto.PublicKey) (*x509.Certificate, error) {
 
 	pubKeyPEM := utils.PublicKeyToPem(pubKey)
-	if pubKeyPEM == "" || clientID == "" || role == "" {
+	if pubKeyPEM == "" || clientID == "" {
 		return nil, fmt.Errorf("CreateClientCert: Invalid arg")
 	}
 	days := int(validity / (time.Hour * 24))
@@ -39,7 +43,6 @@ func (cl *CertsClient) CreateClientCert(
 	}
 	input := certs.CreateClientCertInput{
 		ClientID:  clientID,
-		OU:        role,
 		Days:      days,
 		PubKeyPEM: pubKeyPEM,
 	}

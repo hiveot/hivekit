@@ -72,7 +72,7 @@ func (base *HiveCellBase) EmitRequest(req *msg.RequestMessage, replyTo msg.Respo
 	sinkPtr := base.requestSink.Load()
 	if sinkPtr == nil || *sinkPtr == nil {
 		err = fmt.Errorf("EmitRequest: no request sink set. CellID: %s", base.cellID)
-		slog.Error(err.Error())
+		slog.Info(err.Error())
 		return err
 	}
 	if replyTo == nil {
@@ -102,10 +102,9 @@ func (base *HiveCellBase) EmitRequestWait(req *msg.RequestMessage) (
 	if err == nil {
 		err = resp.AsError()
 	} else {
-		slog.Error("EmitRequestWait failed", "me", base.GetID(),
-			"op", req.Operation,
-			"thingID", req.ThingID,
-			"name", req.Name, "err", err.Error())
+		err = fmt.Errorf("EmitRequestWait failed; cellID='%s', op='%s', thingID='%s', name='%s' : %w",
+			base.GetID(), req.Operation, req.ThingID, req.Name, err)
+		slog.Info(err.Error())
 	}
 	return resp, err
 }
@@ -140,11 +139,14 @@ func (base *HiveCellBase) ForwardRequest(req *msg.RequestMessage, replyTo msg.Re
 		sinkPtr := base.requestSink.Load()
 		if sinkPtr == nil || *sinkPtr == nil {
 			// end of the line
-			return fmt.Errorf("ForwardRequest: request '%s/%s' to thingID '%s' is undeliverable by cell '%s'",
+			err = fmt.Errorf("ForwardRequest: request '%s/%s' to thingID '%s' is undeliverable. Cell '%s' has no sink.",
 				req.Operation, req.Name, req.ThingID, base.cellID)
+			slog.Info(err.Error())
+			return err
 		}
 		if replyTo == nil {
-			slog.Warn("ForwardRequest: no replyTo handler provided",
+			// is this an error? use-case?
+			slog.Info("ForwardRequest: no replyTo handler provided",
 				"cellID", base.cellID, "req.Sender", req.SenderID, "req.ThingID", req.ThingID)
 		}
 		err = (*sinkPtr).HandleRequest(req, replyTo)
@@ -220,7 +222,8 @@ func (base *HiveCellBase) Rpc(
 	// Log error info if the delivery failed, not if the delivery succee but the request
 	// itself failed. The caller decides whether this is a severe error.
 	if err != nil && resp.AsError() == nil {
-		slog.Error("Rpc delivery failed", "ID", base.cellID, "err", err.Error())
+		err = fmt.Errorf("Rpc delivery failed; cellID='%s': %w", base.cellID, err)
+		slog.Info(err.Error())
 	}
 	return err
 }
@@ -246,14 +249,10 @@ func (base *HiveCellBase) SetNotificationSink(sink api.IHiveCell, thingIDs ...st
 	if len(thingIDs) == 0 {
 		thingIDs = []string{""}
 	}
-	// report missing initialization instead of a nil error
-	if base.notificationSinks == nil {
-		panic("HiveCellBase.SetNotificationSink. This cell is not initialized")
-	}
-
 	for _, thingID := range thingIDs {
 		oldSink := base.notificationSinks[thingID]
 		if oldSink != nil {
+			// This is almost always unintentional and might indicate a problem with how cells are linked.
 			slog.Warn("SetNotificationSink: A notification sink already exists. It will be overwritten.",
 				"cellID", base.cellID,
 				"thingID", thingID,

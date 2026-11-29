@@ -2,6 +2,7 @@ package authn_client
 
 import (
 	"crypto/x509"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -113,14 +114,16 @@ func (cl *AuthnUserHttpClient) SaveToken(tokensDir string, clientID string, toke
 
 	err := os.MkdirAll(tokensDir, 0700)
 	if err != nil {
-		slog.Error("SaveToken can't ensure directory exist.",
-			"tokensDir", tokensDir, "err", err.Error())
+		err = fmt.Errorf("SaveToken can't ensure directory '%s' exist: %w", tokensDir, err)
+		slog.Info(err.Error())
+		return err
 	}
 	// the old token can't be overwritten
 	_ = os.Remove(tokenFile)
 	err = os.WriteFile(tokenFile, []byte(token), 0400)
 	if err != nil {
-		slog.Error("SaveToken failed", "err", err.Error())
+		err = fmt.Errorf("SaveToken failed: %w", err)
+		slog.Info(err.Error())
 	}
 
 	return err

@@ -64,7 +64,7 @@ func startService() (
 		panic("Failed to start directory server")
 	}
 	// the digitwin service to test, it will create its own vcache instance.
-	dtwSvc, err = digitwin_service.NewDigitwinService(storageDir, dir, appServer.AddTDSecForms)
+	dtwSvc, err = digitwin_service.NewDigitwinService("", storageDir, dir, appServer.AddTDSecForms)
 	if err != nil {
 		panic("unable to start the digitwin service")
 	}

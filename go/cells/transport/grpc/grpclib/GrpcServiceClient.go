@@ -115,7 +115,9 @@ func (cl *GrpcServiceClient) Connect() (err error) {
 	// TODO: for use with http2 see also https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md#requests
 	// which seems to want base64 encoding. Not a concern right now.
 	codec := JsonCodec{}
+	cl.mux.Lock()
 	encoding.RegisterCodec(codec)
+	cl.mux.Unlock()
 
 	codecOption := grpc.WithDefaultCallOptions(grpc.CallContentSubtype(codec.Name()))
 	dialOpts = append(dialOpts, codecOption)
@@ -211,9 +213,9 @@ func (cl *GrpcServiceClient) Ping(input string) (reply string, err error) {
 	err = cl.grpcConn.Invoke(ctx, serviceMethodName, input, &reply, opts...)
 	if err != nil {
 		if cl.tlsConfig != nil {
-			err = fmt.Errorf("Ping: Connection Error. Wrong address or cert mismatch: %w", err)
+			err = fmt.Errorf("Ping: Connection Error. Wrong address, clientID (%s) or cert mismatch: %w", cl.clientID, err)
 		} else {
-			err = fmt.Errorf("Ping: Connection Error. Wrong address or missing CA cert: %w", err)
+			err = fmt.Errorf("Ping: Connection Error. Wrong address, clientID (%s) or missing CA cert: %w", cl.clientID, err)
 		}
 		return "", err
 	}

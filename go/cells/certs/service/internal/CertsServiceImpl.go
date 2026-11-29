@@ -27,11 +27,8 @@ type CertsServiceImpl struct {
 	// cert creation config
 	config *certs.CertsConfig
 
-	// The pool of CA certificates, including the system certs
-	// caCertPool *x509.CertPool
-
-	// load/save location of certificates
-	// certsDir string
+	// obtain the role for creating certificate
+	getRole func(clientID string) string
 
 	// optional server certificate provider
 	provider certs.ICertProvider
@@ -41,21 +38,23 @@ type CertsServiceImpl struct {
 // validity of 0 uses the default
 // The caller must use the provided certificate to create a TLS certificate.
 func (svc *CertsServiceImpl) CreateClientCert(
-	clientID string, role string, validity time.Duration, clientPubKey crypto.PublicKey) (
+	clientID string, validity time.Duration, clientPubKey crypto.PublicKey) (
 	x509Cert *x509.Certificate, err error) {
 
 	if clientID == "" {
 		return nil, fmt.Errorf("CreateClientCert: Missing clientID")
 	}
-	if role == "" {
-		return nil, fmt.Errorf("CreateClientTLSCert: Missing role")
-	}
+	slog.Info("CreateClientCert", slog.String("cert clientID", clientID),
+		slog.Duration("validity", validity),
+		slog.Bool("with pubKey", clientPubKey != nil),
+	)
 	if validity == 0 {
 		validity = certs.DefaultClientValidityPeriod
 	}
 
 	cfg := svc.config
 	caCert, caKey, err := svc.env.GetCACert()
+	role := svc.getRole(clientID)
 	// just a sinmple wrapper around the library
 	clientCert, err := utils.CreateClientCert(
 		clientID, role,
@@ -67,15 +66,15 @@ func (svc *CertsServiceImpl) CreateClientCert(
 
 // Create and save a self-signed client cert. This requires having the CA cert and key.
 func (svc *CertsServiceImpl) CreateClientTLSCert(
-	clientID string, role string, validity time.Duration) (
+	clientID string, validity time.Duration) (
 	tlsCert *tls.Certificate, err error) {
 
 	if clientID == "" {
 		return nil, fmt.Errorf("CreateClientTLSCert: Missing clientID")
 	}
-	if role == "" {
-		return nil, fmt.Errorf("CreateClientTLSCert: Missing role")
-	}
+	slog.Info("CreateClientTLSCert", slog.String("clientID", clientID),
+		slog.Duration("validity", validity),
+	)
 	if validity == 0 {
 		validity = certs.DefaultClientValidityPeriod
 	}
@@ -83,6 +82,7 @@ func (svc *CertsServiceImpl) CreateClientTLSCert(
 	caCert, caKey, err := svc.env.GetCACert()
 	cfg := svc.config
 	privKey := utils.NewEd25519Key()
+	role := svc.getRole(clientID)
 	// just a simple wrapper around the library
 	x509Cert, err := utils.CreateClientCert(
 		clientID, role,
@@ -113,6 +113,12 @@ func (svc *CertsServiceImpl) CreateServerCert(
 	serverName string, address string, validity time.Duration, pubKey crypto.PublicKey) (
 	serverCert []*x509.Certificate, err error) {
 
+	slog.Info("CreateServerCert",
+		slog.String("serverName", serverName),
+		slog.String("address", address),
+		slog.Duration("validity", validity),
+		slog.Bool("with pubKey", pubKey != nil),
+	)
 	if serverName == "" {
 		return nil, fmt.Errorf("CreateServerCert: Missing server name")
 	}
@@ -190,10 +196,11 @@ func (svc *CertsServiceImpl) GetServerCert(serverName string) (
 // Refresh and save the admin client certificate.
 // This saves the cert to file and updates the app environment.
 //
+//	the clientID of the administrator
 //	validity is the period for new certificate.. 0 for default.
 //	minValidity is the minimum time the old certificate has to be valid. 0 for 20% of validity.
 func (svc *CertsServiceImpl) RefreshAdminCert(
-	validity time.Duration, minValidity time.Duration) error {
+	adminID string, validity time.Duration, minValidity time.Duration) error {
 
 	if validity == 0 {
 		validity = certs.DefaultAdminValidityPeriod
@@ -205,7 +212,6 @@ func (svc *CertsServiceImpl) RefreshAdminCert(
 	certsDir := svc.env.CertsDir
 
 	// create a new admin client cert if validation period is set and no exist cert exists
-	adminID := api.DefaultAdminUserID
 	adminCert, err := svc.env.GetClientCert(adminID)
 
 	if err != nil || adminCert == nil {
@@ -215,7 +221,7 @@ func (svc *CertsServiceImpl) RefreshAdminCert(
 
 		privKey := utils.NewEd25519Key()
 		adminX509, err2 := svc.CreateClientCert(
-			adminID, api.ClientRoleAdmin, validity, privKey.Public())
+			adminID, validity, privKey.Public())
 		err = err2
 		if err == nil {
 			err = utils.SaveX509Cert(adminX509, certPath)
@@ -295,6 +301,12 @@ func (svc *CertsServiceImpl) RefreshServerCert(
 	serverName string, validity time.Duration, minRemaining time.Duration) (err error) {
 
 	var serverKey crypto.Signer
+	slog.Info("RefreshServerCert",
+		slog.String("serverName", serverName),
+		slog.Duration("validity", validity),
+		slog.Duration("when minRemaining", minRemaining),
+	)
+
 	if validity == 0 {
 		validity = certs.DefaultServerValidityPeriod
 	}
@@ -336,13 +348,6 @@ func (svc *CertsServiceImpl) RefreshServerCert(
 		ip := utils.GetOutboundIP("")
 		serverChain, err = svc.CreateServerCert(
 			serverName, ip.String(), validity, serverKey.Public())
-
-		slog.Warn("Refreshing server certificate")
-		// newCert, err = utils.CreateCertFromTemplate(
-		// 	oldCert, validityPeriod, env.CaCert, svc.config.CaKey)
-
-		// doublecheck
-		// _, err = utils.VerifyCert(serverChain[0], svc.env.GetRootCAs())
 	}
 	if err != nil {
 		return err
@@ -404,38 +409,31 @@ func (svc *CertsServiceImpl) VerifyClientCert(clientID string, clientCert *x509.
 //   - creates a client certificate if one doesn't exist
 //
 // Call Start to publish its TD.
-func NewCertsServiceImpl(env *api.AppEnvironment, config *certs.CertsConfig) (*CertsServiceImpl, error) {
-	var err error
+func NewCertsServiceImpl(thingID string,
+	env *api.AppEnvironment,
+	config *certs.CertsConfig,
+	getRole func(clientID string) string) (
+	*CertsServiceImpl, error) {
 
-	thingID := certs.CertsServiceCellType
-	if config.ThingID != "" {
-		thingID = config.ThingID
+	var err error
+	if thingID == "" {
+		thingID = certs.CertsServiceCellType
 	}
 
 	svc := &CertsServiceImpl{
 		ExposedThing: thing.NewExposedThing(thingID, nil),
 		config:       config,
 		env:          env,
+		getRole:      getRole,
 	}
 	slog.Info("NewCertsServiceImpl: Starting certs service")
 
-	// initialize all certificates with defaults
+	// initialize the CA and server certificates
 	err = svc.RefreshCA(config.CACertValidity, 0)
 	if err == nil {
 		err = svc.RefreshServerCert("", config.ServerCertValidity, 0)
 	}
-	if err == nil {
-		err = svc.RefreshAdminCert(config.AdminCertValidity, 0)
-	}
 
-	// // include the CA in the certificate pool for verifying certificates
-	// svc.caCertPool, _ = x509.SystemCertPool()
-	// svc.caCertPool.AddCert(svc.config.CaCert)
-
-	// // create an admin client cert if validation period is set and no exist cert exists
-	// if config.AdminCertValidityDays > 0 {
-	// 	err = svc.CreateAdminCert()
-	// }
 	var _ certs.ICertsService = svc // api validation
 	return svc, err
 }

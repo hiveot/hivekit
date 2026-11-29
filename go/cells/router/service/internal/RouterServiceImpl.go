@@ -391,7 +391,6 @@ func (svc *RouterServiceImpl) RouteRequest(req *msg.RequestMessage, replyTo msg.
 	tdoc, err := svc.getTD(req.ThingID)
 	if tdoc == nil {
 		// without a TD there is nothing the router can do here.
-		// FIXME: if no further sink exists the getTD error should be returned
 		if svc.GetRequestSink() != nil {
 			err = svc.ForwardRequest(req, replyTo)
 			if err != nil {
@@ -492,7 +491,7 @@ func NewRouterServiceImpl(
 	credStore := NewCredentialsStore(storageDir)
 	err := credStore.Open()
 
-	thingID := router.RouterDefaultThingID
+	thingID := router.RouterCellType
 	svc := &RouterServiceImpl{
 		HiveCellBase:      cells.NewHiveCellBase(thingID),
 		autoReconnect:     autoReconnect,

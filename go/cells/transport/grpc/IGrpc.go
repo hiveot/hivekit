@@ -8,8 +8,8 @@ import (
 
 const (
 	// Hiveot gRPC cell types
-	HiveotGrpcClientCellType = "hiveot-grpc-client"
-	HiveotGrpcServerCellType = "hiveot-grpc-server"
+	HiveotGrpcClientCellType = "hivekit:grpcclient"
+	HiveotGrpcServerCellType = "hivekit:grpcserver"
 
 	// there is no WoT gRPC specification
 

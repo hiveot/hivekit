@@ -16,7 +16,7 @@ func (app *Cliex) ListDir(env *api.AppEnvironment, thingID string) {
 	var waitTime = time.Second
 	var err error
 
-	tdURL := env.DirTDURL
+	tdURL := env.TDDURL
 	dirTD := env.GetDirTD()
 	if dirTD == nil && tdURL != "" {
 		dirTD, _, err = app.discoClient.LoadTD(tdURL)

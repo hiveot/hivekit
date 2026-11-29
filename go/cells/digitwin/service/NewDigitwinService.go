@@ -20,10 +20,10 @@ import (
 //	storageDir is the directory where the service stores its data
 //	dirService is the directory service to hook into to intercept writes, or "" for in-memory testing
 //	addForms is the handler to invoke to add forms to a TD
-func NewDigitwinService(storageDir string, dirSvc directory.IDirectoryService,
+func NewDigitwinService(thingID string, storageDir string, dirSvc directory.IDirectoryService,
 	addForms func(tdi *wot.TD)) (digitwin.IDigitwinService, error) {
 
-	svc, err := internal.NewDigitwinServiceImpl(storageDir, dirSvc, addForms)
+	svc, err := internal.NewDigitwinServiceImpl(thingID, storageDir, dirSvc, addForms)
 	return svc, err
 }
 
@@ -44,6 +44,7 @@ func NewDigitwinServiceFactory(f api.ICellFactory, md *api.CellDefinition) (api.
 	if !ok {
 		return nil, fmt.Errorf("NewDigitwinServiceFactory: directory cell is wrong type")
 	}
-	svc, err = NewDigitwinService(storageDir, dirSvc, f.AddTDSecForms)
+	thingID := digitwin.DigitwinServiceCellType
+	svc, err = NewDigitwinService(thingID, storageDir, dirSvc, f.AddTDSecForms)
 	return svc, err
 }

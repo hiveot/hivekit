@@ -61,7 +61,8 @@ type IHttpServer interface {
 	// This is required for all http servers.
 	GetAuthenticator() IAuthenticator
 
-	// Returns the connection URL of the http server
+	// Returns the connection URL of the http server. This contains the full URL including
+	// scheme, hostname, port and path.
 	GetConnectURL() string
 
 	// Return the authenticated client ID from the http request context.
