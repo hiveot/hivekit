@@ -21,6 +21,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const appName = "top"
+
 var homeDir = "/tmp/hiveot/launcher-test"
 var env *api.AppEnvironment
 
@@ -30,12 +32,13 @@ func startService() (svc launcher.ILauncherService, stopFn func()) {
 
 	env = api.NewAppEnvironment(homeDir, false)
 
+	os.RemoveAll(homeDir)
 	os.MkdirAll(env.HomeDir, 0750)
 	os.MkdirAll(env.PluginsDir, 0750)
 	os.MkdirAll(env.LogsDir, 0750)
 	// use the 'ping' package as a plugin
-	pingApp, err := os.ReadFile("/usr/bin/ping")
-	err = os.WriteFile(path.Join(env.PluginsDir, "ping"), pingApp, 0755)
+	pingApp, err := os.ReadFile("/usr/bin/" + appName)
+	err = os.WriteFile(path.Join(env.PluginsDir, appName), pingApp, 0755)
 
 	// authn service is needed to create auth tokens
 	// tokenDir := testEnv.Env.CertsDir
@@ -129,11 +132,9 @@ func TestList(t *testing.T) {
 // 	require.Empty(t, info2)
 // }
 
-func TestStartPing(t *testing.T) {
+func TestStartApp(t *testing.T) {
 	t.Logf("---%s---\n", t.Name())
-	const appName = "ping"
 
-	//
 	svc, cancelFunc := startService()
 	defer cancelFunc()
 
@@ -182,21 +183,21 @@ func TestStartStopTwice(t *testing.T) {
 
 	launcherCl := launcher_client.NewLauncherClient("", svc)
 
-	info, err := launcherCl.StartPlugin("ping")
+	info, err := launcherCl.StartPlugin(appName)
 	assert.NoError(t, err)
 	// second start will just return
-	info2, err := launcherCl.StartPlugin("ping")
+	info2, err := launcherCl.StartPlugin(appName)
 	assert.NoError(t, err)
 	_ = info2
 	//assert.Equal(t, info.PID, info2.PID)
 
 	// stop twice
-	info3, err := launcherCl.StopPlugin("ping")
+	info3, err := launcherCl.StopPlugin(appName)
 	assert.NoError(t, err)
 	assert.False(t, info3.Running)
 	assert.Equal(t, info.Pid, info3.Pid)
 	// stopping is idempotent
-	info4, err := launcherCl.StopPlugin("ping")
+	info4, err := launcherCl.StopPlugin(appName)
 	assert.NoError(t, err)
 	assert.False(t, info3.Running)
 	assert.Equal(t, info.Pid, info4.Pid)
@@ -209,7 +210,7 @@ func TestStartStopAll(t *testing.T) {
 	defer cancelFunc()
 
 	launcherCl := launcher_client.NewLauncherClient("", svc)
-	_, err := launcherCl.StartPlugin("ping")
+	_, err := launcherCl.StartPlugin(appName)
 	assert.NoError(t, err)
 
 	// result should be 1 service running

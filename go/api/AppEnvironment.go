@@ -324,6 +324,7 @@ func (env *AppEnvironment) Print(verbose int) {
 		fmt.Println("* AppID:          ", env.AppID)
 		fmt.Println("* ClientID:       ", env.ClientID)
 		fmt.Println("* Home directory: ", env.HomeDir)
+		fmt.Println("* Loglevel:       ", env.LogLevel)
 
 		if verbose >= 2 {
 			fmt.Println("")

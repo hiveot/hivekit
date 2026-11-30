@@ -69,7 +69,7 @@ func (svc *LauncherServiceImpl) _updatePluginAccount(certsDir string, pluginID s
 // # This passes the server URL to the plugin using the --server
 //
 // This places a mux lock until start is complete.
-func (svc *LauncherServiceImpl) _startPlugin(pluginID string) (pi launcher.PluginInfo, err error) {
+func (svc *LauncherServiceImpl) _startPlugin(pluginID string, args ...string) (pi launcher.PluginInfo, err error) {
 
 	cfg := svc.cfg
 	env := svc.env
@@ -103,19 +103,20 @@ func (svc *LauncherServiceImpl) _startPlugin(pluginID string) (pi launcher.Plugi
 	}
 
 	// step 2: create the command to start the service ... but wait for step 5
-	svcCmd := exec.Command(pluginInfo.ExecPath, "localhost")
+	svcCmd := exec.Command(pluginInfo.ExecPath, args...)
 	svcCmd.SysProcAttr = &syscall.SysProcAttr{
 		Pdeathsig: syscall.SIGTERM,
 	}
 
-	// forward the serverURL argument if provided
-	if env.ServerURL != "" && cfg.ProvideServerURL {
-		svcCmd.Args = append(svcCmd.Args, fmt.Sprintf("--server=%s", env.ServerURL))
-	}
-	// forward a Thing Directory TD url if provided
-	if env.TDDURL != "" && cfg.ProvideDirectoryURL {
-		svcCmd.Args = append(svcCmd.Args, fmt.Sprintf("--dirTD=%s", env.TDDURL))
-	}
+	// the following is replaced by using env vars
+	// // forward the serverURL argument if provided
+	// if env.ServerURL != "" && cfg.ProvideServerURL {
+	// 	svcCmd.Args = append(svcCmd.Args, fmt.Sprintf("--serverURL=%s", env.ServerURL))
+	// }
+	// // forward a Thing Directory TD url if provided
+	// if env.TDDURL != "" && cfg.ProvideDirectoryURL {
+	// 	svcCmd.Args = append(svcCmd.Args, fmt.Sprintf("--tddURL=%s", env.TDDURL))
+	// }
 
 	// step3: setup logging before starting service
 	if cfg.LogPlugins {
@@ -322,13 +323,13 @@ func (svc *LauncherServiceImpl) StartAllPlugins() (err error) {
 // StartPlugin starts the plugin with the given name
 // This creates a plugin authentication key and token files in the credentials directory (certs)
 // before starting the plugin.
-func (svc *LauncherServiceImpl) StartPlugin(pluginID string) (launcher.PluginInfo, error) {
+func (svc *LauncherServiceImpl) StartPlugin(pluginID string, args ...string) (launcher.PluginInfo, error) {
 
 	slog.Info("StartPlugin",
 		slog.String("pluginID", pluginID),
 	)
 
-	pluginInfo, err := svc._startPlugin(pluginID)
+	pluginInfo, err := svc._startPlugin(pluginID, args...)
 	if err != nil {
 		// notify subscribers publish a started event
 		go func() {
@@ -368,19 +369,23 @@ func (svc *LauncherServiceImpl) StopAllPlugins(fullStop bool) (err error) {
 }
 
 func (svc *LauncherServiceImpl) StopPlugin(pluginID string) (pluginInfo launcher.PluginInfo, err error) {
-	slog.Info("Stopping plugin",
-		slog.String("pluginID", pluginID))
-
 	svc.mux.Lock()
 	pluginInfo, found := svc.plugins[pluginID]
 	svc.mux.Unlock()
 	if !found {
-		err := fmt.Errorf("plugin '%s' not found", pluginID)
-		slog.Error("Plugin not found", "pluginID", pluginID)
+		err := fmt.Errorf("StopPlugin: plugin '%s' not found", pluginID)
+		slog.Info(err.Error())
 		return pluginInfo, err
+	} else {
+		slog.Info("Stopping plugin",
+			slog.String("pluginID", pluginID),
+			slog.Int64("pid", pluginInfo.Pid))
 	}
 	// stop status is updated when the process ends
 	err = StopProcess(pluginID, int(pluginInfo.Pid))
+	if err != nil {
+		return pluginInfo, err
+	}
 
 	svc.mux.Lock()
 	defer svc.mux.Unlock()

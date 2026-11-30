@@ -343,7 +343,7 @@ func (cl *WssTransportClientImpl) SendRequest(
 			resp = req.CreateErrorResponse(err2)
 		} else {
 			if resp.Error != nil {
-				slog.Warn("SendRequest <- received error response",
+				slog.Info("SendRequest <- received error in response",
 					"correlationID", req.CorrelationID, "err", resp.Error.String())
 			} else {
 				slog.Info("SendRequest <- received response",

@@ -66,7 +66,10 @@ type PluginInfo struct {
 	// (Resident Set Size) Memory usage in Bytes. 0 when not running.
 	Rss int64 `json:"rss,omitempty"`
 
-	// Running with Running
+	// The plugin binary was removed
+	IsRemoved bool `json:"removed,omitempty"`
+
+	// The plugin is running
 	//
 	// Service is currently running
 	Running bool `json:"running,omitempty"`
@@ -116,7 +119,9 @@ type ILauncherService interface {
 
 	// StartPlugin Start A Plugin
 	// Start a plugin
-	StartPlugin(pluginID string) (pluginStatus PluginInfo, err error)
+	// Optionally provide plugin arguments (intended for testing)
+	//
+	StartPlugin(pluginID string, args ...string) (pluginStatus PluginInfo, err error)
 
 	// StopAllPlugins Stop All
 	// Stop all running plugins

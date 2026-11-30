@@ -23,7 +23,10 @@ func StopProcess(name string, pid int) error {
 	// be nice about it
 	err = process.Signal(syscall.SIGTERM)
 
-	// not clear what to do with err in this case
+	// not clear how to recover from an error. Just log it for now.
+	if err != nil {
+		slog.Warn("StopProcess: SIGTERM error", "err", err.Error())
+	}
 	_ = err
 
 	// Give the processes time to finish, wait for up to 1 second
@@ -48,13 +51,14 @@ func StopProcess(name string, pid int) error {
 		// no error. process still running
 		msg := fmt.Sprintf(
 			"Stopping service '%s' with PID %d failed. Attempt a kill: %s", name, pid, err)
-		slog.Error(msg)
+		slog.Warn(msg)
 
 		// since sigterm fails, the gloves come off
 		// This can lead to orphaned child processes though.
 		err = process.Kill()
 		if err != nil {
-			slog.Error("Kill returned error: " + err.Error())
+			err = fmt.Errorf("StopProcess: Kill '%d' returned error: %w", process.Pid, err)
+			slog.Info(err.Error())
 		}
 	} else {
 		// the error confirms that the process has ended

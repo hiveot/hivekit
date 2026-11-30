@@ -46,7 +46,7 @@ type LauncherServiceImpl struct {
 	// environment to use for starting plugins
 	env *api.AppEnvironment
 
-	// map of plugin name to running status
+	// map of available plugins and status info
 	plugins map[string]launcher.PluginInfo
 
 	// list of started commands in startup order
@@ -78,6 +78,7 @@ func (svc *LauncherServiceImpl) addRuntime(runtimeBin string) error {
 
 // Add a newly discovered executable plugin to svc.plugins
 // If the plugin is already know, only update its size and timestamp
+// this is not thread-safe
 func (svc *LauncherServiceImpl) addPlugin(filePath string) error {
 	fileInfo, err := os.Stat(filePath)
 	if err != nil {
@@ -116,6 +117,7 @@ func (svc *LauncherServiceImpl) addPlugin(filePath string) error {
 		slog.Info("addPlugin: found new plugin", "file", filePath)
 	} else {
 		// updated
+		pluginInfo.IsRemoved = false
 		pluginInfo.ModifiedTime = fileInfo.ModTime().Format(time.RFC3339)
 		pluginInfo.Size = size
 	}
@@ -123,8 +125,9 @@ func (svc *LauncherServiceImpl) addPlugin(filePath string) error {
 	return nil
 }
 
-// Add newly discovered executable plugins to svc.plugins
-// If the service is already know, only update its size and timestamp
+// Add newly discovered executable plugins to svc.plugins.
+// If the service is already know, only update its size and timestamp.
+// This method is not thread-safe.
 func (svc *LauncherServiceImpl) addPlugins(folder string) error {
 	count := 0
 	entries, err := os.ReadDir(folder)
@@ -142,7 +145,7 @@ func (svc *LauncherServiceImpl) addPlugins(folder string) error {
 	return nil
 }
 
-// ListPlugins lists all available or just the running plugins and their status
+// ListPlugins lists all available and/or running plugins and their status
 // This returns the list of plugins sorted by name
 func (svc *LauncherServiceImpl) ListPlugins(onlyRunning bool) ([]launcher.PluginInfo, error) {
 	svc.mux.Lock()
@@ -166,18 +169,24 @@ func (svc *LauncherServiceImpl) ListPlugins(onlyRunning bool) ([]launcher.Plugin
 	return infoList, nil
 }
 
-// Remove a deleted plugin
+// Remove a plugin from the list of available plugins.
+// Don't remove if the plugin is still running.
+// This method is not thread safe.
 func (svc *LauncherServiceImpl) removePlugin(path string) {
-	svc.mux.Lock()
-	defer svc.mux.Unlock()
 
 	filename := filepath.Base(path)
-	_, found := svc.plugins[filename]
+	pluginInfo, found := svc.plugins[filename]
 	if found {
+		// if the plugin is running it cant be removed. Mark it as removed.
+		if pluginInfo.Running {
+			pluginInfo.IsRemoved = true
+			svc.plugins[filename] = pluginInfo
+			return
+		}
+		//
 		delete(svc.plugins, filename)
 		slog.Info("removePlugin", "path", path)
 	}
-
 }
 
 // ScanPlugins scans the plugin folder for changes and updates the plugins list
