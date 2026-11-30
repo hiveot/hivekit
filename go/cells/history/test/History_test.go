@@ -308,7 +308,7 @@ func TestAddProperties(t *testing.T) {
 		AffordanceType: msg.AffordanceTypeAction,
 		SenderID:       device1,
 		ThingID:        thing1ID,
-		Name:           vocab.ActionSwitchOnOff,
+		Name:           vocab.ActionSwitchSet,
 		Data:           "on",
 	}
 	event1 := &msg.NotificationMessage{

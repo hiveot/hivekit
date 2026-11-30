@@ -85,7 +85,7 @@ var PropTypes = []string{vocab.PropDeviceMake, vocab.PropDeviceModel,
 	vocab.PropDeviceDescription, vocab.PropDeviceFirmwareVersion, vocab.PropLocationCity}
 var EventTypes = []string{vocab.PropElectricCurrent, vocab.PropElectricVoltage,
 	vocab.PropElectricPower, vocab.PropEnvTemperature, vocab.PropEnvPressure}
-var ActionTypes = []string{vocab.ActionDimmer, vocab.ActionSwitch,
+var ActionTypes = []string{vocab.ActionDimmer, vocab.ActionSwitchSet,
 	vocab.ActionSwitchToggle, vocab.ActionValveOpen, vocab.ActionValveClose}
 
 // Test environment for testing cells

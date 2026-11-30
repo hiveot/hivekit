@@ -79,10 +79,12 @@ func (svc *RCRouterServiceImpl) RouteRequest(req *msg.RequestMessage, replyTo ms
 			if c == nil {
 				err = fmt.Errorf("RouteRequest: device '%s' isnt connected", rcClientID)
 			} else {
-				slog.Info("RouteRequest: Forwarding to RC device",
+				slog.Info("RouteRequest: Forwarding request to RC device",
+					slog.String("deviceID", rcClientID),
 					slog.String("thingID", req.ThingID),
 					slog.String("name", req.Name),
 					slog.String("sender", req.SenderID))
+					slog.String("correlationID", req.CorrelationID)
 				err = c.SendRequest(req, replyTo)
 			}
 			return err
