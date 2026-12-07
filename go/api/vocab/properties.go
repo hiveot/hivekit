@@ -21,39 +21,51 @@ const (
 	PropDeviceTimezone        = "hiveot:env:timezone"
 	PropDeviceTitle           = "hiveot:device:title"
 
-	PropElectric             = "hiveot:electric"
-	PropElectricCurrent      = "hiveot:electric:current"
-	PropElectricEnergy       = "hiveot:electric:energy"
-	PropElectricOverload     = "hiveot:electric:overload"
-	PropElectricPower        = "hiveot:electric:poer"
-	PropElectricVoltage      = "hiveot:electric:voltage"
-	PropEnv                  = "hiveot:env"
-	PropEnvAcceleration      = "hiveot:env:acceleration"
-	PropEnvAirquality        = "hiveot:env:airquality"
-	PropEnvCO                = "hiveot:env:co"
-	PropEnvCO2               = "hiveot:env:co2"
-	PropEnvCpuload           = "hiveot:env:cpuload"
-	PropEnvDewpoint          = "hiveot:env:dewpoint"
-	PropEnvFuelFlowrate      = "hiveot:env:fuel:flowrate"
-	PropEnvFuelLevel         = "hiveot:env:fuel:level"
-	PropEnvHumidex           = "hiveot:env:humidex"
-	PropEnvHumidity          = "hiveot:env:humidity"
-	PropEnvLuminance         = "hiveot:env:luminance"
-	PropEnvPrecipitation     = "hiveot:env:precipitation"
-	PropEnvPrecipitationRain = "hiveot:env:precipitation:rain"
-	PropEnvPrecipitationSnow = "hiveot:env:precipitation:snow"
-	PropEnvPressure          = "hiveot:env:pressure"
-	PropEnvPressureSeaLevel  = "hiveot:env:barometer:msl"
-	PropEnvPressureSurface   = "hiveot:env:barometer:surface"
-	PropEnvTemperature       = "hiveot:env:temperature"
-	PropEnvUV                = "hiveot:env:uv"
-	PropEnvVibration         = "hiveot:env:vibration"
-	PropEnvVolume            = "hiveot:env:volume"
-	PropEnvWaterFlowrate     = "hiveot:env:water:flowrate"
-	PropEnvWaterLevel        = "hiveot:env:water:level"
-	PropEnvWindGusts         = "hiveot:env:wind:gusts"
-	PropEnvWindHeading       = "hiveot:env:wind:heading"
-	PropEnvWindSpeed         = "hiveot:env:wind:speed"
+	PropElectric         = "hiveot:electric"
+	PropElectricCurrent  = "hiveot:electric:current"
+	PropElectricEnergy   = "hiveot:electric:energy"
+	PropElectricOverload = "hiveot:electric:overload"
+	PropElectricPower    = "hiveot:electric:poer"
+	PropElectricVoltage  = "hiveot:electric:voltage"
+
+	// environmental properties
+	PropEnv                 = "hiveot:env"
+	PropEnvAcceleration     = "hiveot:env:acceleration"
+	PropEnvAirquality       = "hiveot:env:airquality"
+	PropEnvCloudCover       = "hiveot:env:cloudcover"
+	PropEnvCO               = "hiveot:env:co"
+	PropEnvCO2              = "hiveot:env:co2"
+	PropEnvCpuload          = "hiveot:env:cpuload"
+	PropEnvDewpoint         = "hiveot:env:dewpoint"
+	PropEnvFreezingLevel    = "hiveot:env:freezing:level"
+	PropEnvHumidex          = "hiveot:env:humidex"
+	PropEnvHumidity         = "hiveot:env:humidity"
+	PropEnvLuminance        = "hiveot:env:luminance"
+	PropEnvPrecipitation    = "hiveot:env:precipitation"
+	PropEnvPressure         = "hiveot:env:pressure"
+	PropEnvPressureSeaLevel = "hiveot:env:pressure:msl"
+	PropEnvPressureSurface  = "hiveot:env:pressure:surface"
+	PropEnvRain             = "hiveot:env:rain"
+	PropEnvSnow             = "hiveot:env:snow"
+	PropEnvShowers          = "hiveot:env:showers"
+	PropEnvTemperature      = "hiveot:env:temperature"
+	PropEnvTemperatureRoad  = "hvieot:env:temperature:road"
+	PropEnvTemperatureSoil  = "hvieot:env:temperature:soil"
+	PropEnvUV               = "hiveot:env:uv"
+	PropEnvVibration        = "hiveot:env:vibration"
+	PropEnvVisibility       = "hiveot:env:visibility"
+	PropEnvVolume           = "hiveot:env:volume"
+	PropEnvWaterFlowrate    = "hiveot:env:water:flowrate"
+	PropEnvWaterLevel       = "hiveot:env:water:level"
+	PropEnvWeatherCode      = "hiveot:env:weathercode"
+	PropEnvWindDirection    = "hiveot:env:wind:direction"
+	PropEnvWindGusts        = "hiveot:env:wind:gusts"
+	PropEnvWindHeading      = "hiveot:env:wind:heading"
+	PropEnvWindSpeed        = "hiveot:env:wind:speed"
+
+	PropFuelFlowrate = "hiveot:env:fuel:flowrate"
+	PropFuelLevel    = "hiveot:env:fuel:level"
+
 	PropLocation             = "hiveot:location"
 	PropLocationCity         = "hiveot:location:city"
 	PropLocationLatitude     = "hiveot:location:latitude"
@@ -102,93 +114,101 @@ var PropertyClassesMap = map[string]struct {
 	Title       string
 	Description string
 }{
-	PropAlarmMotion:           {Symbol: "", Title: "Motion", Description: "Motion detected"},
-	PropDevice:                {Symbol: "", Title: "Device attributes", Description: "Attributes describing a device"},
-	PropDeviceBattery:         {Symbol: "", Title: "Battery level", Description: "Device battery level"},
-	PropDeviceEnabledDisabled: {Symbol: "", Title: "Enabled/Disabled", Description: "Enabled or disabled state"},
-	PropDeviceHardwareVersion: {Symbol: "", Title: "Hardware version", Description: ""},
-	PropDeviceStatus:          {Symbol: "", Title: "Status", Description: "Device status; alive, awake, dead, sleeping"},
-	PropDeviceSoftwareVersion: {Symbol: "", Title: "Software version", Description: ""},
-	PropDeviceTime:            {Symbol: "", Title: "Time", Description: "Current device time"},
-	PropDeviceTimezone:        {Symbol: "", Title: "Timezone", Description: ""},
-	PropEnv:                   {Symbol: "", Title: "Environmental property", Description: "Property of environmental sensor"},
-	PropEnvFuelFlowrate:       {Symbol: "", Title: "Fuel flow rate", Description: ""},
-	PropEnvLuminance:          {Symbol: "", Title: "Luminance", Description: ""},
-	PropEnvUV:                 {Symbol: "", Title: "UV", Description: ""},
-	PropEnvWaterFlowrate:      {Symbol: "", Title: "Water flow rate", Description: ""},
-	PropEnvWindGusts:          {Symbol: "", Title: "Wind gusts", Description: "Speed of wind gusts"},
+	PropAlarmMotion:           {Title: "Motion", Description: "Motion detected"},
+	PropAlarmStatus:           {Title: "Alarm state", Description: "Current alarm status"},
+	PropDevice:                {Title: "Device attributes", Description: "Attributes describing a device"},
+	PropDeviceBattery:         {Title: "Battery level", Description: "Device battery level"},
+	PropDeviceDescription:     {Title: "Description", Description: "Device product description"},
+	PropDeviceEnabledDisabled: {Title: "Enabled/Disabled", Description: "Enabled or disabled state"},
+	PropDeviceFirmwareVersion: {Title: "Firmware version", Description: ""},
+	PropDeviceHardwareVersion: {Title: "Hardware version", Description: ""},
+	PropDeviceMake:            {Title: "Make", Description: "Device manufacturer"},
+	PropDeviceModel:           {Title: "Model", Description: "Device model"},
+	PropDevicePollinterval:    {Title: "Polling interval", Description: "Interval to poll for updates"},
+	PropDeviceSoftwareVersion: {Title: "Software version", Description: ""},
+	PropDeviceStatus:          {Title: "Status", Description: "Device status; alive, awake, dead, sleeping"},
+	PropDeviceTime:            {Title: "Time", Description: "Current device time"},
+	PropDeviceTimezone:        {Title: "Timezone", Description: ""},
+	PropDeviceTitle:           {Title: "Title", Description: "Device friendly title"},
+	PropElectric:              {Title: "Electrical properties", Description: "General group of electrical properties"},
+	PropElectricCurrent:       {Title: "Current", Description: "Electrical current"},
+	PropElectricEnergy:        {Title: "Energy", Description: "Electrical energy consumed"},
+	PropElectricOverload:      {Title: "Overload protection", Description: "Cut load on overload"},
+	PropElectricPower:         {Title: "Power", Description: "Electrical power being consumed"},
+	PropElectricVoltage:       {Title: "Voltage", Description: "Electrical voltage potential"},
 
-	PropMedia:                 {Symbol: "", Title: "Media commands", Description: "Control of media equipment"},
-	PropMediaVolume:           {Symbol: "", Title: "Volume", Description: "Media volume setting"},
-	PropNetAddress:            {Symbol: "", Title: "Address", Description: "Network address"},
-	PropNetMask:               {Symbol: "", Title: "Netmask", Description: "Network mask. Example: 255.255.255.0 or 24/8"},
-	PropEnvCO2:                {Symbol: "", Title: "Carbon dioxide level", Description: "Carbon dioxide level"},
-	PropNetPort:               {Symbol: "", Title: "Port", Description: "Network port"},
-	PropNetLatency:            {Symbol: "", Title: "Network latency", Description: "Delay between hub and client"},
-	PropElectric:              {Symbol: "", Title: "Electrical properties", Description: "General group of electrical properties"},
-	PropLocationCity:          {Symbol: "", Title: "City", Description: "City name"},
-	PropNetMAC:                {Symbol: "", Title: "MAC", Description: "Hardware MAC address"},
-	PropNetSignalstrength:     {Symbol: "", Title: "Signal strength", Description: "Wireless signal strength"},
-	PropNetDomainname:         {Symbol: "", Title: "Domain name", Description: "Domainname of the client"},
-	PropNetIP4:                {Symbol: "", Title: "IP4 address", Description: "Device IP4 address"},
-	PropEnvCO:                 {Symbol: "", Title: "Carbon monoxide level", Description: "Carbon monoxide level"},
-	PropEnvPressure:           {Symbol: "", Title: "Pressure", Description: ""},
-	PropDeviceMake:            {Symbol: "", Title: "Make", Description: "Device manufacturer"},
-	PropEnvDewpoint:           {Symbol: "", Title: "Dew point", Description: "Dew point temperature"},
-	PropEnvVibration:          {Symbol: "", Title: "Vibration", Description: ""},
-	PropDeviceTitle:           {Symbol: "", Title: "Title", Description: "Device friendly title"},
-	PropEnvPressureSurface:    {Symbol: "", Title: "Surface level pressure", Description: "Surface level atmospheric pressure"},
-	PropLocationStreet:        {Symbol: "", Title: "Street", Description: "Street address"},
-	PropNet:                   {Symbol: "", Title: "Network properties", Description: "General network properties"},
-	PropEnvPrecipitationSnow:  {Symbol: "", Title: "Snow precipitation", Description: "Precipitation as snow"},
-	PropEnvPressureSeaLevel:   {Symbol: "", Title: "Sea level pressure", Description: "Sea level equivalent atmospheric pressure"},
-	PropMediaTrack:            {Symbol: "", Title: "Track", Description: "Selected A/V track"},
-	PropDeviceFirmwareVersion: {Symbol: "", Title: "Firmware version", Description: ""},
-	PropElectricEnergy:        {Symbol: "", Title: "Energy", Description: "Electrical energy consumed"},
-	PropElectricOverload:      {Symbol: "", Title: "Overload protection", Description: "Cut load on overload"},
-	PropEnvCpuload:            {Symbol: "", Title: "CPU load level", Description: "Device CPU load level"},
-	PropLocationLongitude:     {Symbol: "", Title: "Longitude", Description: "Longitude geographic coordinate"},
-	PropMediaStation:          {Symbol: "", Title: "Station", Description: "Selected radio station"},
-	PropLocationName:          {Symbol: "", Title: "Location name", Description: "Name of the location"},
-	PropElectricCurrent:       {Symbol: "", Title: "Current", Description: "Electrical current"},
-	PropEnvHumidex:            {Symbol: "", Title: "Humidex", Description: ""},
-	PropEnvPrecipitation:      {Symbol: "", Title: "Precipitation", Description: "Total precipitation of rain and snow"},
-	PropMediaPlaying:          {Symbol: "", Title: "Playing", Description: "Media is playing"},
-	PropMediaMuted:            {Symbol: "", Title: "Muted", Description: "Audio is muted"},
-	PropNetGateway:            {Symbol: "", Title: "Gateway", Description: "Network gateway address"},
-	PropElectricPower:         {Symbol: "", Title: "Power", Description: "Electrical power being consumed"},
-	PropEnvAcceleration:       {Symbol: "", Title: "Acceleration", Description: ""},
-	PropEnvPrecipitationRain:  {Symbol: "", Title: "Rain precipitation", Description: "Precipitation as rain"},
-	PropEnvTemperature:        {Symbol: "", Title: "Temperature", Description: ""},
-	PropEnvWaterLevel:         {Symbol: "", Title: "Water level", Description: ""},
-	PropLocationZipcode:       {Symbol: "", Title: "Zip code", Description: "Location ZIP code"},
-	PropNetHostname:           {Symbol: "", Title: "Hostname", Description: "Hostname of the client"},
-	PropNetIP6:                {Symbol: "", Title: "IP6 address", Description: "Device IP6 address"},
-	PropDevicePollinterval:    {Symbol: "", Title: "Polling interval", Description: "Interval to poll for updates"},
-	PropElectricVoltage:       {Symbol: "", Title: "Voltage", Description: "Electrical voltage potential"},
-	PropEnvAirquality:         {Symbol: "", Title: "Air quality", Description: "Air quality level"},
-	PropNetConnection:         {Symbol: "", Title: "Connection", Description: "Connection status, connected, connecting, retrying, disconnected,..."},
-	PropStatusYesNo:           {Symbol: "", Title: "Yes/No", Description: "Status with yes or no value"},
+	PropEnv:                 {Title: "Environmental property", Description: "Property of environmental sensor"},
+	PropEnvAcceleration:     {Title: "Acceleration", Description: ""},
+	PropEnvAirquality:       {Title: "Air quality", Description: "Air quality level"},
+	PropEnvCloudCover:       {Title: "Cloud cover", Description: " Percentage (0–100%) of the sky covered by clouds overall"},
+	PropEnvCO:               {Title: "Carbon monoxide level", Description: "Carbon monoxide level"},
+	PropEnvCO2:              {Title: "Carbon dioxide level", Description: "Carbon dioxide level"},
+	PropEnvCpuload:          {Title: "CPU load level", Description: "Device CPU load level"},
+	PropEnvDewpoint:         {Title: "Dew point", Description: "Temperature the air must cool to reach 100% saturation and form dew or frost"},
+	PropEnvFreezingLevel:    {Title: "Freezing Level", Description: "Altitude above sea level (in meters) where the air temperature reaches 0°"},
+	PropEnvHumidex:          {Title: "Humidex", Description: ""},
+	PropEnvHumidity:         {Title: "Humidity", Description: "Percentage of moisture in the air"},
+	PropEnvLuminance:        {Title: "Luminance", Description: ""},
+	PropEnvPrecipitation:    {Title: "Precipitation", Description: "Total liquid water equivalent combining rain and snow"},
+	PropEnvPressure:         {Title: "Pressure", Description: ""},
+	PropEnvPressureSeaLevel: {Title: "Sea level pressure", Description: "Sea level equivalent atmospheric pressure"},
+	PropEnvPressureSurface:  {Title: "Surface level pressure", Description: "Surface level atmospheric pressure"},
+	PropEnvRain:             {Title: "Rain precipitation", Description: "Precipitation as rain"},
+	PropEnvShowers:          {Title: "Showers", Description: "Rainfall from localized, short-lived cloud cells"},
+	PropEnvSnow:             {Title: "Snow precipitation", Description: "Precipitation as snow"},
+	PropEnvTemperature:      {Title: "Temperature", Description: ""},
+	PropEnvTemperatureRoad:  {Title: "Road temperature", Description: ""},
+	PropEnvTemperatureSoil:  {Title: "Soil temperature", Description: "Ground temperature at specific subsurface depth"},
+	PropEnvUV:               {Title: "UV", Description: ""},
+	PropEnvVibration:        {Title: "Vibration", Description: ""},
+	PropEnvVisibility:       {Title: "Visibility", Description: "Horizontal viewing distance, reduced by fog, low clouds, precipitation, or aerosols."},
+	PropEnvVolume:           {Title: "Volume", Description: ""},
+	PropEnvWaterFlowrate:    {Title: "Water flow rate", Description: ""},
+	PropEnvWaterLevel:       {Title: "Water level", Description: ""},
+	PropEnvWeatherCode:      {Title: "Weather code", Description: "Numeric World Meteorological Organization (WMO) code (0–99)"},
+	PropEnvWindDirection:    {Title: "Wind direction", Description: "Direction wind is coming from"},
+	PropEnvWindGusts:        {Title: "Wind gusts", Description: "Speed of wind gusts"},
+	PropEnvWindHeading:      {Title: "Wind heading", Description: "Direction wind is heading"},
+	PropEnvWindSpeed:        {Title: "Wind speed", Description: "Average speed of wind"},
 
-	PropSwitchLocked:         {Symbol: "", Title: "Lock", Description: "Electric lock status"},
-	PropStatusStartedStopped: {Symbol: "", Title: "Started/Stopped", Description: "Started or stopped status"},
-	PropSwitch:               {Symbol: "", Title: "Switch status", Description: ""},
-	PropSwitchDimmer:         {Symbol: "", Title: "Dimmer value", Description: ""},
-	PropStatusOnOff:          {Symbol: "", Title: "On/off status", Description: ""},
-	PropSwitchOnOff:          {Symbol: "", Title: "On/Off switch", Description: ""},
+	PropFuelFlowrate: {Title: "Fuel flow rate", Description: ""},
+	PropFuelLevel:    {Title: "Fuel level", Description: ""},
 
-	PropDeviceDescription: {Symbol: "", Title: "Description", Description: "Device product description"},
-	PropEnvVolume:         {Symbol: "", Title: "Volume", Description: ""},
-	PropEnvWindHeading:    {Symbol: "", Title: "Wind heading", Description: "Direction wind is heading"},
-	PropEnvWindSpeed:      {Symbol: "", Title: "Wind speed", Description: "Average speed of wind"},
-	PropLocationLatitude:  {Symbol: "", Title: "Latitude", Description: "Latitude geographic coordinate"},
-	PropNetSubnet:         {Symbol: "", Title: "Subnet", Description: "Network subnet address. Example: 192.168.0.0"},
-	PropSwitchLight:       {Symbol: "", Title: "Light switch", Description: ""},
-	PropLocation:          {Symbol: "", Title: "Location", Description: "General location information"},
-	PropMediaPaused:       {Symbol: "", Title: "Paused", Description: "Media is paused"},
-	PropStatusOpenClosed:  {Symbol: "", Title: "Open/Closed status", Description: ""},
-	PropAlarmStatus:       {Symbol: "", Title: "Alarm state", Description: "Current alarm status"},
-	PropDeviceModel:       {Symbol: "", Title: "Model", Description: "Device model"},
-	PropEnvFuelLevel:      {Symbol: "", Title: "Fuel level", Description: ""},
-	PropEnvHumidity:       {Symbol: "", Title: "Humidity", Description: ""},
+	PropLocation:             {Title: "Location", Description: "General location information"},
+	PropLocationCity:         {Title: "City", Description: "City name"},
+	PropLocationLatitude:     {Title: "Latitude", Description: "Latitude geographic coordinate"},
+	PropLocationLongitude:    {Title: "Longitude", Description: "Longitude geographic coordinate"},
+	PropLocationName:         {Title: "Location name", Description: "Name of the location"},
+	PropLocationStreet:       {Title: "Street", Description: "Street address"},
+	PropLocationZipcode:      {Title: "Zip code", Description: "Location ZIP code"},
+	PropMedia:                {Title: "Media commands", Description: "Control of media equipment"},
+	PropMediaMuted:           {Title: "Muted", Description: "Audio is muted"},
+	PropMediaPaused:          {Title: "Paused", Description: "Media is paused"},
+	PropMediaPlaying:         {Title: "Playing", Description: "Media is playing"},
+	PropMediaStation:         {Title: "Station", Description: "Selected radio station"},
+	PropMediaTrack:           {Title: "Track", Description: "Selected A/V track"},
+	PropMediaVolume:          {Title: "Volume", Description: "Media volume setting"},
+	PropNet:                  {Title: "Network properties", Description: "General network properties"},
+	PropNetAddress:           {Title: "Address", Description: "Network address"},
+	PropNetConnection:        {Title: "Connection", Description: "Connection status, connected, connecting, retrying, disconnected,..."},
+	PropNetDomainname:        {Title: "Domain name", Description: "Domainname of the client"},
+	PropNetGateway:           {Title: "Gateway", Description: "Network gateway address"},
+	PropNetHostname:          {Title: "Hostname", Description: "Hostname of the client"},
+	PropNetIP4:               {Title: "IP4 address", Description: "Device IP4 address"},
+	PropNetIP6:               {Title: "IP6 address", Description: "Device IP6 address"},
+	PropNetLatency:           {Title: "Network latency", Description: "Delay between hub and client"},
+	PropNetMAC:               {Title: "MAC", Description: "Hardware MAC address"},
+	PropNetMask:              {Title: "Netmask", Description: "Network mask. Example: 255.255.255.0 or 24/8"},
+	PropNetPort:              {Title: "Port", Description: "Network port"},
+	PropNetSignalstrength:    {Title: "Signal strength", Description: "Wireless signal strength"},
+	PropNetSubnet:            {Title: "Subnet", Description: "Network subnet address. Example: 192.168.0.0"},
+	PropStatusOnOff:          {Title: "On/off status", Description: ""},
+	PropStatusOpenClosed:     {Title: "Open/Closed status", Description: ""},
+	PropStatusStartedStopped: {Title: "Started/Stopped", Description: "Started or stopped status"},
+	PropStatusYesNo:          {Title: "Yes/No", Description: "Status with yes or no value"},
+	PropSwitch:               {Title: "Switch status", Description: ""},
+	PropSwitchDimmer:         {Title: "Dimmer value", Description: ""},
+	PropSwitchLight:          {Title: "Light switch", Description: ""},
+	PropSwitchLocked:         {Title: "Lock", Description: "Electric lock status"},
+	PropSwitchOnOff:          {Title: "On/Off switch", Description: ""},
 }
