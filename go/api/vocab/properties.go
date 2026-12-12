@@ -57,7 +57,8 @@ const (
 	PropEnvVolume           = "hiveot:env:volume"
 	PropEnvWaterFlowrate    = "hiveot:env:water:flowrate"
 	PropEnvWaterLevel       = "hiveot:env:water:level"
-	PropEnvWeatherCode      = "hiveot:env:weathercode"
+	PropEnvWeatherCode      = "hiveot:env:wmo:code"
+	PropEnvWeatherDescr     = "hiveot:env:wmo:description"
 	PropEnvWindDirection    = "hiveot:env:wind:direction"
 	PropEnvWindGusts        = "hiveot:env:wind:gusts"
 	PropEnvWindHeading      = "hiveot:env:wind:heading"
@@ -166,6 +167,7 @@ var PropertyClassesMap = map[string]struct {
 	PropEnvWaterFlowrate:    {Title: "Water flow rate", Description: ""},
 	PropEnvWaterLevel:       {Title: "Water level", Description: ""},
 	PropEnvWeatherCode:      {Title: "Weather code", Description: "Numeric World Meteorological Organization (WMO) code (0–99)"},
+	PropEnvWeatherDescr:     {Title: "Weather description", Description: "WMO description for weather code"},
 	PropEnvWindDirection:    {Title: "Wind direction", Description: "Direction wind is coming from"},
 	PropEnvWindGusts:        {Title: "Wind gusts", Description: "Speed of wind gusts"},
 	PropEnvWindHeading:      {Title: "Wind heading", Description: "Direction wind is heading"},

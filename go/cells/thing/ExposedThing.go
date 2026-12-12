@@ -135,7 +135,9 @@ func (eThing *ExposedThing) HandleReadRequests(req *msg.RequestMessage, replyTo 
 		if val == nil {
 			err = fmt.Errorf("Unknown property '%s'", req.Name)
 		} else {
-			output = val.Raw
+			// within hiveot properties are transported using ThingValue objects.
+			// WoT transports just transport raw values so the timestamp is lost.
+			output = val
 		}
 
 	case wot.OpReadMultipleProperties:

@@ -69,7 +69,11 @@ func (svc *AuthnAdminServiceImpl) HandleRequest(req *msg.RequestMessage, replyTo
 	if req.ThingID != svc.GetID() && req.ThingID != authn.AuthnAdminServiceCellType {
 		return svc.ForwardRequest(req, replyTo)
 	}
-	slog.Info("HandleRequest", slog.String("name", req.Name), slog.String("sender", req.SenderID))
+	slog.Info("HandleRequest",
+		slog.String("op", req.Operation),
+		slog.String("name", req.Name),
+		slog.String("correlationID", req.CorrelationID),
+		slog.String("sender", req.SenderID))
 
 	if req.Operation == wot.OpInvokeAction {
 		switch req.Name {
@@ -122,10 +126,14 @@ func (svc *AuthnAdminServiceImpl) HandleRequest(req *msg.RequestMessage, replyTo
 		default:
 			err = errors.New("Unknown action '" + req.Name + "' for service '" + req.ThingID + "'")
 		}
+		if err != nil {
+			slog.Info("HandleRequest error", "err", err.Error())
+		}
 		resp := req.CreateResponse(output, err)
-		replyTo(resp)
+		return replyTo(resp)
 	} else {
 		// not an action. let the exposed thing base handle it
+		slog.Info("HandleRequest forwarding to ExposedThing", "correlationID", req.CorrelationID)
 		err = svc.ExposedThing.HandleRequest(req, replyTo)
 	}
 	return err

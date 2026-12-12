@@ -4,7 +4,6 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/hiveot/hivekit/go/api/vocab"
 	"github.com/hiveot/hivekit/go/utils"
 )
 
@@ -89,10 +88,11 @@ func (v ThingValue) Text() string {
 func (v ThingValue) ToString(maxlen int) string {
 	valueStr := utils.DecodeAsString(v.Raw, maxlen)
 	if v.Unit != "" {
-		unitClass, found := vocab.UnitClassesMap[v.Unit]
-		if found {
-			valueStr += " " + unitClass.Symbol
-		}
+		valueStr += " " + v.Unit
+		// unitClass, found := vocab.UnitClassesMap[v.Unit]
+		// if found {
+		// valueStr += " " + unitClass.Symbol
+		// }
 	}
 	return valueStr
 }

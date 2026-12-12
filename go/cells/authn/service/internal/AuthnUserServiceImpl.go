@@ -90,7 +90,7 @@ func (svc *AuthnUserServiceImpl) HandleRequest(req *msg.RequestMessage, replyTo 
 			err = errors.New("Unknown action '" + req.Name + "' for service '" + req.ThingID + "'")
 		}
 		resp := req.CreateResponse(output, err)
-		err = replyTo(resp)
+		return replyTo(resp)
 	} else {
 		// not an action. let the exposed thing base handle it
 		err = svc.ExposedThing.HandleRequest(req, replyTo)

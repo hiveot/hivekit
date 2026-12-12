@@ -2,8 +2,6 @@
 // https://www.w3.org/TR/wot-thing-description/#sec-data-schema-vocabulary-definition
 package wot
 
-import "github.com/hiveot/hivekit/go/api/vocab"
-
 // NoSchema is a read-only schema to use when schema is unknown.
 var noSchema = &DataSchema{ReadOnly: true}
 
@@ -145,11 +143,11 @@ func (ds *DataSchema) UnitSymbol() string {
 	if ds.Unit == "" {
 		return ""
 	}
-	unit, found := vocab.UnitClassesMap[ds.Unit]
-	if !found {
-		return ds.Unit
-	}
-	return unit.Symbol
+	// unit, found := vocab.UnitClassesMap[ds.Unit]
+	// if !found {
+	return ds.Unit
+	// }
+	// return unit.Symbol
 }
 
 // SetEnumAsStrings sets the enum values as type string.

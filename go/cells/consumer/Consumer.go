@@ -205,7 +205,7 @@ func (co *Consumer) ReadEvent(thingID, name string) (value msg.ThingValue, err e
 // Thing property.
 //
 // HiveOT protocols support the ThingValue type which carries a timestamp, other transport
-// protocols like WoT WSS might not support it.
+// protocols like WoT WSS might not support it, in which ase the timestamp is empty.
 //
 // This returns the ThingValue which includes the timestamp the property was last updated.
 // value is nil if the property is unknown.
