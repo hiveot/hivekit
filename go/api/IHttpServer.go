@@ -16,9 +16,6 @@ const (
 	// The default health check ping path to register
 	DefaultPingPath = "/ping"
 
-	// The default HTTP TLS listening port if none is set
-	DefaultHttpsPort = 8444
-
 	// The context ID's for authenticated clientID and connectionID
 	ClientIDContextID = "client-id"
 	// The client provided connection ID to differentiate different connections from the same clientID

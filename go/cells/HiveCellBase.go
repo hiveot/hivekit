@@ -274,8 +274,14 @@ func (base *HiveCellBase) SetRequestSink(newSink api.IHiveCell) {
 	// to be determined if there is a use-case for replacing the sink
 	sinkPtr := base.requestSink.Load()
 	if sinkPtr != nil && *sinkPtr != nil {
+		newSinkID := ""
+		if newSink != nil {
+			newSinkID = newSink.GetID()
+		}
 		slog.Warn("SetRequestSink: Overriding existing request sink",
-			"cellID", base.GetID())
+			"cellID", base.GetID(),
+			"old sink", (*sinkPtr).GetID(),
+			"new sink", newSinkID)
 	}
 	base.requestSink.Store(&newSink)
 }

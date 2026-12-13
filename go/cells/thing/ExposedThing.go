@@ -119,9 +119,11 @@ func (eThing *ExposedThing) HandleReadRequests(req *msg.RequestMessage, replyTo 
 	switch req.Operation {
 
 	case wot.HTOpReadAllEvents:
+		// Read HTOpReadAllEvents returns a map of ThingValues
 		output = eThing.state.GetAllEvents()
 
 	case wot.OpReadAllProperties:
+		// Read OpReadAllProperties returns a map of ThingValues
 		output = eThing.state.GetAllProperties()
 
 	case wot.HTOpReadEvent:
@@ -131,6 +133,7 @@ func (eThing *ExposedThing) HandleReadRequests(req *msg.RequestMessage, replyTo 
 		}
 
 	case wot.OpReadProperty:
+		// Read property returns its ThingValue
 		val := eThing.state.GetProperty(req.Name)
 		if val == nil {
 			err = fmt.Errorf("Unknown property '%s'", req.Name)
@@ -140,26 +143,28 @@ func (eThing *ExposedThing) HandleReadRequests(req *msg.RequestMessage, replyTo 
 			output = val
 		}
 
-	case wot.OpReadMultipleProperties:
+	case wot.OpReadMultipleEvents:
 
-		var keys []string
-		err = req.DecodeInput(&keys)
+		// Read MultipleEvents returns a map of ThingValues
+		var names []string
+		err = req.DecodeInput(&names)
 		if err != nil {
 			err = fmt.Errorf("Invalid input: %w", err)
 			break
 		}
-		props := make(map[string]any)
-		eThing.mux.RLock()
-		for _, k := range keys {
-			v, ok := eThing.state.properties[k]
-			if ok {
-				props[k] = v
-			} else {
-				// fail or ignore invalid key? -> graceful degradation
-			}
+		output = eThing.state.GetMultipleEvents(names)
+
+	case wot.OpReadMultipleProperties:
+
+		// Read MultipleProperties returns a map of ThingValues
+		var names []string
+		err = req.DecodeInput(&names)
+		if err != nil {
+			err = fmt.Errorf("Invalid input: %w", err)
+			break
 		}
-		eThing.mux.RUnlock()
-		output = props
+		output = eThing.state.GetMultipleProperties(names)
+
 	case wot.OpQueryAction:
 
 		actionStatus := eThing.state.GetActionStatus(req.Name)

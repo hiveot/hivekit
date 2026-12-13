@@ -227,6 +227,11 @@ func (r *GatewayRecipe) GetCertsSvc() certs.ICertsService {
 	return certsSvc
 }
 
+// Provide the factory used to instantiate the cells
+func (r *GatewayRecipe) GetFactory() api.ICellFactory {
+	return r.f
+}
+
 // Start the gateway recipe and factory.
 // This serves the gateway TD discovery
 func (r *GatewayRecipe) Start() {

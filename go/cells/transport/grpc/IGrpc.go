@@ -15,8 +15,8 @@ const (
 
 	// The default gRPC server listening URL
 	DefaultGrpcUnixURL = "unix:///tmp/hiveot/grpc-server.sock"
-	DefaultGrpcTcpURL  = "tcp://:50051"
-	DefaultGrpcDnsURL  = "dns:///:50051"
+	// DefaultGrpcTcpURL  = "tcp://:50051"
+	// DefaultGrpcDnsURL  = "dns:///:50051"
 
 	// The grpc service that identifies the streams
 	GrpcTransportServiceName = "grpcTransport"

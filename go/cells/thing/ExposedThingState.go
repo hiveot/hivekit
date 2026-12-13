@@ -64,6 +64,34 @@ func (tstate *ExposedThingState) GetEvent(name string) *msg.ThingValue {
 	return &evValue
 }
 
+// Return a copy of requested events
+func (tstate *ExposedThingState) GetMultipleEvents(names []string) map[string]msg.ThingValue {
+	tstate.mux.RLock()
+	defer tstate.mux.RUnlock()
+	newMap := make(map[string]msg.ThingValue)
+	for _, name := range names {
+		v, found := tstate.events[name]
+		if found {
+			newMap[name] = v
+		}
+	}
+	return newMap
+}
+
+// Return a copy of requested property values
+func (tstate *ExposedThingState) GetMultipleProperties(names []string) map[string]msg.ThingValue {
+	tstate.mux.RLock()
+	defer tstate.mux.RUnlock()
+	newMap := make(map[string]msg.ThingValue)
+	for _, name := range names {
+		v, found := tstate.properties[name]
+		if found {
+			newMap[name] = v
+		}
+	}
+	return newMap
+}
+
 // Obtain the latest property value
 func (tstate *ExposedThingState) GetProperty(name string) *msg.ThingValue {
 	tstate.mux.RLock()

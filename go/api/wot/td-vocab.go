@@ -9,6 +9,7 @@ const (
 	HTOpObserveAllActions = "observeallactions"
 	HTOpReadEvent         = "readevent"
 	HTOpReadAllEvents     = "readallevents"
+	OpReadMultipleEvents  = "readmultipleevents"
 )
 
 // See https://www.w3.org/TR/2020/WD-wot-thing-description11-20201124/#sec-core-vocabulary-definition

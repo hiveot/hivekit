@@ -3,6 +3,7 @@ package grpc_server
 import (
 	"crypto/tls"
 	"crypto/x509"
+	"fmt"
 
 	"github.com/hiveot/hivekit/go/api"
 	"github.com/hiveot/hivekit/go/cells/transport/grpc"
@@ -35,7 +36,8 @@ func NewHiveotGrpcServerFactory(f api.ICellFactory, md *api.CellDefinition) (api
 	caCert, _, err := env.GetCACert()
 	_ = err
 
-	grpcURL := grpc.DefaultGrpcDnsURL
+	// grpcURL := grpc.DefaultGrpcDnsURL
+	grpcURL := fmt.Sprintf("dns:///:%d", env.GrpcPort)
 	if md.Config != nil {
 		grpcConfig, ok := md.Config.(grpc.GrpcConfig)
 		if ok {

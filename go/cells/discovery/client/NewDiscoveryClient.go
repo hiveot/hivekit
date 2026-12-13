@@ -3,16 +3,16 @@ package discovery_client
 import (
 	"time"
 
-	"github.com/libp2p/zeroconf/v2"
 	"github.com/hiveot/hivekit/go/api"
 	"github.com/hiveot/hivekit/go/cells/discovery"
 	"github.com/hiveot/hivekit/go/cells/discovery/client/internal"
+	"github.com/libp2p/zeroconf/v2"
 )
 
 // NewDiscoveryClient returns a ready-to-use instance of a discovery client.
 // The primary use is to discovery a directory, either automatically or manually.
 //
-// If env.DirTDURL is set then the TD it points to is downloaded.
+// If env.TDDURL is set then the TD it points to is downloaded.
 // If no directory is downloaded and discoOnStart is set then discovery will
 // be started and env is updated with the first discovered directory.
 //

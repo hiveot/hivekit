@@ -29,8 +29,8 @@ import (
 )
 
 const (
-	TestServerHttpPort = 9445
-	TestGrpcDnsPort    = 50052 // where 50051 is the common port
+	TestServerHttpPort = 9444  // where 8444 is the common hiveot port
+	TestGrpcDnsPort    = 59051 // where 50051 is the common port
 	TestTimeout        = time.Minute * 3
 )
 
@@ -497,6 +497,7 @@ func NewTestEnv(clean bool) *TestEnv {
 
 	utils.SetLogging("info", "")
 	appEnv.HttpsPort = TestServerHttpPort
+	appEnv.GrpcPort = TestGrpcDnsPort
 	// ensure the directories exist
 	os.MkdirAll(appEnv.BinDir, 0750)
 	os.MkdirAll(appEnv.CertsDir, 0700)

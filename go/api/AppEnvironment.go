@@ -23,6 +23,12 @@ import (
 // The default timeout for rpc calls
 const DefaultRPCTimeout = time.Second * 3
 
+// The default gRPC server listening port
+const DefaultGrpcPort = 50051
+
+// The default HTTP TLS listening port
+const DefaultHttpsPort = 8444
+
 // Environment variables that match commandline options
 const SERVER_URL_ENV = "SERVER_URL"
 const TDD_URL_ENV = "TDD_URL"
@@ -69,7 +75,10 @@ type AppEnvironment struct {
 	PluginsDir string `yaml:"pluginsDir,omitempty"` // Plugins
 	StoresDir  string `yaml:"storesDir,omitempty"`  // Root of the service stores
 
-	// Override the https port used for the http server instantiation
+	// The grpc port used for grpc server instance
+	GrpcPort int `yaml:"grpcPort"`
+
+	// The https port used for the http server instantiation
 	HttpsPort int `yaml:"httpsPort"`
 
 	//--- Client specific settings ---
@@ -80,14 +89,14 @@ type AppEnvironment struct {
 
 	// Optional directory TD for connecting a directory client to a directory server.
 	//
-	// A discovery client sets this when DirTDURL is determined.
+	// A discovery client sets this when TDDURL is determined.
 	dirTD *wot.TD `yaml:"-"`
 
 	// Optional directory TD URL for downloading a specific directory TD.
 	//
 	// A discovery client can set this to a locally discovered directory, or
 	// it can be provided manually to select a specific local or remote directory.
-	TDDURL string `yaml:"dirTDURL,omitempty"`
+	TDDURL string `yaml:"tddURL,omitempty"`
 
 	// Manual override of the server to connect to. Intended for client factory that
 	// otherwise uses a directory. Intended mainly for testing and offering the
@@ -570,8 +579,9 @@ func NewAppEnvironment(homeDir string, withFlags bool) *AppEnvironment {
 
 	showEnv := 0
 	env := &AppEnvironment{
-		LogLevel: "warn",
-		// PluginsDir:   pluginsDir,
+		LogLevel:  "warn",
+		GrpcPort:  DefaultGrpcPort,
+		HttpsPort: DefaultHttpsPort,
 	}
 
 	// The default appID is the binary name. This allows for multiple instances
@@ -631,9 +641,9 @@ func NewAppEnvironment(homeDir string, withFlags bool) *AppEnvironment {
 	if env.ServerURL == "" && serverUrlEnv != "" {
 		env.ServerURL = serverUrlEnv
 	}
-	dirTDUrlEnv := os.Getenv(TDD_URL_ENV)
-	if env.TDDURL == "" && dirTDUrlEnv != "" {
-		env.TDDURL = dirTDUrlEnv
+	tddUrlEnv := os.Getenv(TDD_URL_ENV)
+	if env.TDDURL == "" && tddUrlEnv != "" {
+		env.TDDURL = tddUrlEnv
 	}
 	loglevelEnv := os.Getenv(LOGLEVEL_ENV)
 	if env.LogLevel == "" && loglevelEnv != "" {
