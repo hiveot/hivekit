@@ -83,8 +83,8 @@ func (svc *RCRouterServiceImpl) RouteRequest(req *msg.RequestMessage, replyTo ms
 					slog.String("deviceID", rcClientID),
 					slog.String("thingID", req.ThingID),
 					slog.String("name", req.Name),
-					slog.String("sender", req.SenderID))
-					slog.String("correlationID", req.CorrelationID)
+					slog.String("sender", req.SenderID),
+					slog.String("correlationID", req.CorrelationID))
 				err = c.SendRequest(req, replyTo)
 			}
 			return err

@@ -134,6 +134,7 @@ func (ds *DataSchema) GetAtTypeString() string {
 }
 
 // UnitSymbol returns the symbol of the unit of this schema using the vocabulary unit map.
+// This currently just returns the unit because in hiveot thats the same thing.
 //
 // This returns:
 // * an empty string of the schema has no unit
