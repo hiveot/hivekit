@@ -54,7 +54,7 @@ func main() {
 	counterThing, err := testenv.NewTestCounterThing(env.ClientID, cfg)
 
 	// link it to the RC device recipe that handles connections.
-	r, _, err := rcdevice_recipe.NewRCDeviceRecipe(env, counterThing)
+	r, _, err := rcdevice_recipe.CreateRCDeviceRecipe(env, counterThing)
 	if err != nil {
 		fmt.Println("Startup failed: " + err.Error())
 		os.Exit(1)

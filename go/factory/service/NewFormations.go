@@ -62,7 +62,7 @@ func NewBusFormationFactory(
 // This returns the chain formation as a recipe instance.
 func NewChainFormation(
 	f api.ICellFactory, cellDefs []api.CellDefinition, linkTo api.IHiveCell,
-	continueOnError bool) (api.IHiveCell, error) {
+	continueOnError bool) (*internal.ChainFormation, error) {
 
 	chain, err := internal.NewChainFormation(f, cellDefs, linkTo, continueOnError)
 	// warning, chain is a pointer, returning it as an interface when the pointer is nil
@@ -74,6 +74,11 @@ func NewChainFormation(
 	return chain, nil
 }
 
+// Factory function to create a chain formation.
+// Used to nest a chain into another recipe.
+//
+//	cellDef is the definition of the new chain containing the list of cell definitions
+//	that makes up the new chain.
 func NewChainFormationFactory(
 	f api.ICellFactory, cellDef *api.CellDefinition) (api.IHiveCell, error) {
 

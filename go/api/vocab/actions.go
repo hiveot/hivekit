@@ -23,8 +23,6 @@ const (
 	ActionSwitchOff       = "hiveot:switch:off"
 	ActionSwitchSet       = "hiveot:switch:set"
 	ActionSwitchToggle    = "hiveot:switch:toggle"
-	ActionThingDisable    = "hiveot:thing:disable"
-	ActionThingEnable     = "hiveot:thing:enable"
 	ActionThingStart      = "hiveot:thing:start"
 	ActionThingStop       = "hiveot:thing:stop"
 	ActionValveClose      = "hiveot:valve:close"
@@ -51,8 +49,6 @@ var ActionClassesMap = map[string]struct {
 	ActionMediaPrevious: {Symbol: "", Title: "Previous", Description: "Previous track or station"},
 	ActionMediaStop:     {Symbol: "", Title: "Stop", Description: "Stop playback"},
 
-	ActionThingDisable:   {Symbol: "", Title: "Disable", Description: "Action to disable a thing"},
-	ActionThingEnable:    {Symbol: "", Title: "Enable", Description: "Action to enable a thing"},
 	ActionThingStop:      {Symbol: "", Title: "Stop", Description: "Stop a running task"},
 	ActionThingStart:     {Symbol: "", Title: "Start", Description: "Start running a task"},
 	ActionValveClose:     {Symbol: "", Title: "Close valve", Description: "Action to close the valve"},

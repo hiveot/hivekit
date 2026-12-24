@@ -14,8 +14,8 @@ import (
 	factory_service "github.com/hiveot/hivekit/go/factory/service"
 )
 
-// Cell type name of the slot where to insert the 'exposed thing' application cell.
-const AppSlotType = "appSlot"
+// Cell type name of the slot to replace with an 'exposed thing' application cell.
+const AppSlotName = "AppSlot"
 
 // RCDeviceChain defines a cell chain for IoT devices that use reverse connection
 // to a gateway or hub.
@@ -47,6 +47,11 @@ var RCDeviceChain = []api.CellDefinition{
 		// directory on the server.
 		Type:        clients.TransportClientCellType,
 		Constructor: clients.NewTransportClientFactory,
+	},
+	{
+		// Option link-to slot for device/service cell
+		Type:        AppSlotName,
+		Constructor: nil,
 	},
 }
 
@@ -98,8 +103,11 @@ func (r *RCDeviceRecipe) Stop() {
 	r.f.Stop()
 }
 
-// NewRCDeviceRecipe returns a recipe for a reverse-connected device.
+// CreateRCDeviceRecipe instantiates a recipe for a reverse-connected device.
 // Intended for IoT devices that use reverse connection to a gateway or Hub.
+//
+// Use Append(eThing) to include an exposed thing at the end of the chain.
+// Call r.Start() before use.
 //
 // If an exposed thing is provided to the recipe it is added to the recipe chain.
 // To include the device the the Thing directory of the gateway, it should publish
@@ -134,7 +142,7 @@ func (r *RCDeviceRecipe) Stop() {
 //	 Request to write a TD to the directory are passed to the server (*).
 //
 // This returns the recipe, which can be used like any other cell.
-func NewRCDeviceRecipe(env *api.AppEnvironment, eThing api.IHiveCell) (
+func CreateRCDeviceRecipe(env *api.AppEnvironment, eThing api.IHiveCell) (
 	r *RCDeviceRecipe, f api.ICellFactory, err error) {
 
 	if env.ClientID == "" {
@@ -148,10 +156,10 @@ func NewRCDeviceRecipe(env *api.AppEnvironment, eThing api.IHiveCell) (
 	if err != nil {
 		return nil, nil, err
 	}
-	// Set the transport client of the recipe as the request sink of the eThing,
-	// so that it can publish its TD.
-	// TBD: This feels like a hack as devices dont send requests. It would be better
-	// if a device can publish its TD using a notification.
+	// // Set the transport client of the recipe as the request sink of the eThing,
+	// // so that it can publish its TD.
+	// // TBD: This feels like a hack as devices dont send requests. It would be better
+	// // if a device can publish its TD using a notification.
 	if eThing != nil {
 		tpClient, _ := f.GetCell(clients.TransportClientCellType).(api.ITransportClient)
 		eThing.SetRequestSink(tpClient)

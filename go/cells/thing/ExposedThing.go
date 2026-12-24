@@ -430,7 +430,9 @@ func (eThing *ExposedThing) SetProperty(propName string, propVal any) (changed b
 	return hasChanged
 }
 
-// Write the exposed thing's TD to the directory, if a request sink is set.
+// Write the exposed thing's TD to the directory.
+//
+// This panics if no request sink is set.
 //
 // As per WoT recommendation, this sends an UpdateThing action request to the directory.
 //
@@ -438,7 +440,11 @@ func (eThing *ExposedThing) SetProperty(propName string, propVal any) (changed b
 func (eThing *ExposedThing) WriteTD(tdoc *wot.TD) error {
 
 	if eThing.GetRequestSink() == nil {
-		return errors.New("WriteTD: Ignored. No request sink set")
+		err := errors.New("WriteTD: No request sink set. Exposed thing " + eThing.GetID() + " is not properly linked")
+		//
+		// panic(err.Error())
+		slog.Warn(err.Error())
+		return err
 	}
 	slog.Info("WriteTD", "thingID", tdoc.ID)
 

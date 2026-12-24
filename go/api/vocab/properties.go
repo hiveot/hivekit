@@ -9,7 +9,7 @@ const (
 	PropDevice                = "hiveot:device"
 	PropDeviceBattery         = "hiveot:device:battery"
 	PropDeviceDescription     = "hiveot:device:description"
-	PropDeviceEnabledDisabled = "hiveot:device:enabled-disabled"
+	PropDeviceEnabled         = "hiveot:device:enabled"
 	PropDeviceFirmwareVersion = "hiveot:device:firmwareversion"
 	PropDeviceHardwareVersion = "hiveot:device:hardwareversion"
 	PropDeviceMake            = "hiveot:device:make"
@@ -120,7 +120,7 @@ var PropertyClassesMap = map[string]struct {
 	PropDevice:                {Title: "Device attributes", Description: "Attributes describing a device"},
 	PropDeviceBattery:         {Title: "Battery level", Description: "Device battery level"},
 	PropDeviceDescription:     {Title: "Description", Description: "Device product description"},
-	PropDeviceEnabledDisabled: {Title: "Enabled/Disabled", Description: "Enabled or disabled state"},
+	PropDeviceEnabled:         {Title: "Enabled/Disabled", Description: "Enabled or disabled state"},
 	PropDeviceFirmwareVersion: {Title: "Firmware version", Description: ""},
 	PropDeviceHardwareVersion: {Title: "Hardware version", Description: ""},
 	PropDeviceMake:            {Title: "Make", Description: "Device manufacturer"},

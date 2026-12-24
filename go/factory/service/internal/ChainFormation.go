@@ -32,67 +32,55 @@ type ChainFormation struct {
 	linkTo api.IHiveCell
 }
 
+// Append the given cell to the end of the formation
+// This adds the cell to the formation and it into the chain.
+func (formation *ChainFormation) Append(cell api.IHiveCell) {
+	tail := formation.instances[len(formation.instances)-1]
+	cell.SetNotificationSink(tail)
+	tail.SetRequestSink(cell)
+}
+
 // Recipe receives notifications from the application.
 // Send it up the recipe content chain, starting at the last cell.
-func (r *ChainFormation) HandleNotification(notif *msg.NotificationMessage) {
-	if len(r.instances) == 0 {
+func (formation *ChainFormation) HandleNotification(notif *msg.NotificationMessage) {
+	if len(formation.instances) == 0 {
 		return
 	}
-	tail := r.instances[len(r.instances)-1]
+	tail := formation.instances[len(formation.instances)-1]
 	tail.HandleNotification(notif)
 }
 
 // Requests sent to the chain are passed on to the first cell in the chain.
 // If no cells are registered then this is an error.
-func (r *ChainFormation) HandleRequest(req *msg.RequestMessage, replyTo msg.ResponseHandler) error {
-	if len(r.instances) == 0 {
+func (formation *ChainFormation) HandleRequest(req *msg.RequestMessage, replyTo msg.ResponseHandler) error {
+	if len(formation.instances) == 0 {
 		return fmt.Errorf("HandleRequest: chain has no members")
 	}
-	head := r.instances[0]
+	head := formation.instances[0]
 	return head.HandleRequest(req, replyTo)
 }
 
 // Set the sink for notifications from the chain
 // This sets the sink as the notification destination of the head of the chain.
-func (r *ChainFormation) SetNotificationSink(sink api.IHiveCell, thingIDs ...string) {
-	if len(r.instances) == 0 {
+func (formation *ChainFormation) SetNotificationSink(sink api.IHiveCell, thingIDs ...string) {
+	if len(formation.instances) == 0 {
 		slog.Error("SetNotificationSink: chain has no members")
 		return
 	}
-	head := r.instances[0]
+	head := formation.instances[0]
 	head.SetNotificationSink(sink, thingIDs...)
 }
 
 // Set the sink for requests from the chain.
 // This sets the sink to the last cell in the chain.
 // Only needed if no LinkTo is provided in ChainFormation
-func (r *ChainFormation) SetRequestSink(sink api.IHiveCell) {
-	if len(r.instances) == 0 {
+func (formation *ChainFormation) SetRequestSink(sink api.IHiveCell) {
+	if len(formation.instances) == 0 {
 		slog.Error("SetRequestSink: chain has no members")
 		return
 	}
-	tail := r.instances[len(r.instances)-1]
+	tail := formation.instances[len(formation.instances)-1]
 	tail.SetRequestSink(sink)
-}
-
-// SetSlot sets the given cell definition in the chain at the position of the slot.
-// Intended to create chain templates where the application cell needs to be placed
-// before some other cells.
-//
-//	slotID is the slot to replace
-//	cellDef is the cell to fill the slot with
-func (r *ChainFormation) SetSlot(slotID string, cellDef api.CellDefinition) error {
-	// locate the slit
-	for i, md := range r.chain {
-		if md.Type == slotID {
-			r.chain[i] = cellDef
-			// link
-
-			return nil
-		}
-
-	}
-	return fmt.Errorf("SetSlot: slot '%s' not found", slotID)
 }
 
 // NewChainFormation returns a ready-to-use formation recipe for running cells linked in a chain.
@@ -109,7 +97,8 @@ func (r *ChainFormation) SetSlot(slotID string, cellDef api.CellDefinition) erro
 //
 //	f is the cell factory that instantiates the cells
 //	chain is a collection of cells in order of instantiation.
-//	linkTo is optional cell that handles requests and passes notifications to the chain.
+//	linkTo is optional cell that is linked to by the last cell in the chain.
+//		It handles requests and passes notifications up the chain.
 //		This can be used instead of SetRequestSink.
 //	continueOnError if a cell instantiation fails then continue without it
 //
@@ -162,7 +151,7 @@ func NewChainFormation(
 		}
 	}
 
-	// The recipe tail links to the linkTo cell.
+	// The recipe last cell links to the linkTo cell.
 	if linkTo != nil && len(formation.instances) > 1 {
 		tail := formation.instances[len(formation.instances)-1]
 		linkTo.SetNotificationSink(tail)

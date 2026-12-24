@@ -20,6 +20,7 @@ import (
 var testDir = path.Join(os.TempDir(), "hivekit", "factory-test")
 var testCerts = certstest.CreateTestCertBundle(utils.KeyTypeED25519)
 var testPort = 12345
+var testGrpcPort = 12346
 
 // TestMain creates a test environment
 // Used for all test cases in this package

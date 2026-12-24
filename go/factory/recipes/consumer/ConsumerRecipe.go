@@ -162,13 +162,13 @@ func NewConsumerRecipe(env *api.AppEnvironment, withValueCache bool) (
 
 	// copy the chain
 	// support slots by inserting into the defined chain before starting the formation, not after.
-	chain := ConsumerRecipeChain[:]
+	chain := ConsumerRecipeChain
 	if withValueCache {
 		modDef := api.CellDefinition{
 			Type:        vcache.ValueCacheCellType,
 			Constructor: vcache_service.NewValueCacheServiceFactory,
 		}
-		err = recipes.SetSlot(chain, valueCacheSlotName, modDef)
+		chain, err = recipes.ReplaceSlot(ConsumerRecipeChain, valueCacheSlotName, modDef)
 	}
 
 	formation, err := factory_service.NewChainFormation(f, chain, nil, false)

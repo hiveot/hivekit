@@ -132,6 +132,7 @@ func TestGatewayRecipe(t *testing.T) {
 	// 1. Create the gateway recipe for admin and rc device connections
 	gwenv := api.NewAppEnvironment(testDir, false)
 	gwenv.HttpsPort = testPort
+	gwenv.GrpcPort = testGrpcPort
 	gw, gwFactory, err := gatewayrecipe.NewGatewayRecipe(gwenv)
 	require.NoError(t, err)
 	gw.Start()
@@ -166,7 +167,7 @@ func TestGatewayRecipe(t *testing.T) {
 		ResetValue:    60,
 	}
 	counterThing, err := testenv.NewTestCounterThing("", cfg)
-	rcr, _, err := rcdevice_recipe.NewRCDeviceRecipe(rcenv, counterThing)
+	rcr, _, err := rcdevice_recipe.CreateRCDeviceRecipe(rcenv, counterThing)
 	require.NoError(t, err)
 	rcr.Start()
 	// Start writes the counter TD into the gateway directory
