@@ -214,16 +214,21 @@ func NewTransportClientFromURL(serverURL string, subProtocol string, rootCAs *x5
 
 // Create a new ready-to-use gateway client instance using the factory environment.
 //
-// Intended for RC and consumer recipes for using a gateway connection.
+// Intended for RC and consumer recipes for establishing a gateway/server connection.
+// This cell is the most flexible way to establish a connection to a device server or a
+// hub/gateway. It supports WoT http-basic, WoT websockets, and HiveOT grpc protocols.
+// MQTT, ModBus, LoRA support is planned.
 //
-// This cell is only useful together with a directory TD in the environment because
-// it needs the connection protocol type and destination. The directory connection
-// is that of the gateway.
-// Note that this does not use the directory http discovery endpoint. Instead the
-// connection uses a bidirectional protocol like websocket or equivalent.
+// This cell can be used in one of three modes to point to a server:
+//  1. ServerURL through commandline or SERVER_URL environment variable
+//     This points directly to a gateway that will handle all request.
+//  2. DirTD through commandline or TDD_URL environment variable
+//     This will try to connect to a gateway using a directory.
+//  3. Discovery when method 1 or 2 are not available.
 //
-// This cell can be followed in the chain with a router cell to support connecting to
-// stand-alone devices.
+// This cell can be used in conjunction with a discovery and router cell. The discovery cell will
+// set the DirTD (directory TDD) if found, while the router provides a failover using the directory
+// to connect to stand-alone devices. See the RCDeviceRecipe for an example.
 //
 // The AppEnvironment client token or cert is applied to the client.
 func NewTransportClientFactory(

@@ -58,7 +58,7 @@ type RouterServiceImpl struct {
 	clientID string
 
 	// The client certificate this service can use to connect to stand-alone devices.
-	// NOTE: This has the limitation that these devices must recognize the CA that signed
+	// NOTE: This has the restriction that these devices must recognize the CA that signed
 	//  the certificate.
 	clientCert *tls.Certificate
 
