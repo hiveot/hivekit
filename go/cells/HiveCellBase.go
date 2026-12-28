@@ -303,11 +303,16 @@ func (base *HiveCellBase) Stop() {}
 //
 // This uses the global msg.CellTimeout for rpc timeouts.
 //
-//	cellID is the instance ID of the cell. "" to auto generate a dynamic ID.
+// If cellID contains non-alphanumeric characters they will be replaces with '_'.
+// Uppercase characters are converted to lower casea.
+//
+//	cellID is the suggested ID of the cell. "" to auto generate a dynamic ID.
+//	always use GetID() to get the actual ID as cellID might contain invalid characters.
 func NewHiveCellBase(cellID string) *HiveCellBase {
 	if cellID == "" {
 		cellID = "cell-" + shortid.MustGenerate()
 	}
+	cellID = utils.CleanString(cellID, true)
 	base := &HiveCellBase{
 		mux:               sync.RWMutex{},
 		cellID:            cellID,

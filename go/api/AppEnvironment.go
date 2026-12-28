@@ -334,6 +334,8 @@ func (env *AppEnvironment) Print(verbose int) {
 		fmt.Println("* ClientID:       ", env.ClientID)
 		fmt.Println("* Home directory: ", env.HomeDir)
 		fmt.Println("* Loglevel:       ", env.LogLevel)
+		fmt.Println("* Directory TD URL: ", env.TDDURL)
+		fmt.Println("* Server URL: ", env.ServerURL)
 
 		if verbose >= 2 {
 			fmt.Println("")
@@ -345,7 +347,7 @@ func (env *AppEnvironment) Print(verbose int) {
 			fmt.Println("* Stores directory: ", env.StoresDir)
 
 			fmt.Println("")
-			fmt.Println("* Directory TD URL: ", env.TDDURL)
+			// fmt.Println("* Directory TD URL: ", env.TDDURL)
 			fmt.Println("* Rpc timeout:      ", msg.CellTimeout)
 		}
 
