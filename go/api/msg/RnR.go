@@ -45,7 +45,7 @@ func (rnr *RnRChan) Close(correlationID string) {
 	rnr.mux.Lock()
 	defer rnr.mux.Unlock()
 
-	slog.Info("closing RnR channel. ", "correlationID", correlationID)
+	slog.Debug("closing RnR channel. ", slog.String("correlationID", correlationID))
 	rChan, found := rnr.correlData[correlationID]
 	if found {
 		delete(rnr.correlData, correlationID)
@@ -101,7 +101,7 @@ func (rnr *RnRChan) HandleResponse(resp *ResponseMessage) bool {
 		cancelFn()
 	} else {
 		// detect a lost response
-		slog.Info("HandleResponse: response without a RnR request.",
+		slog.Warn("HandleResponse: response without a RnR request.",
 			slog.String("correlationID", resp.CorrelationID))
 	}
 	return isRPC
@@ -126,7 +126,7 @@ func (rnr *RnRChan) Len() int {
 // If the correlationID already exists then this returns an error.
 // The request should be denied.
 func (rnr *RnRChan) Open(correlationID string) error {
-	//slog.Info("opening channel. ", "correlationID", correlationID)
+	slog.Debug("opening RnR channel. ", slog.String("correlationID", correlationID))
 	// this needs to be able to buffer 1 response in case completed and pending
 	// are received out of order.
 	rnr.mux.Lock()

@@ -335,10 +335,11 @@ func (svc *CertsServiceImpl) RefreshServerCert(
 	}
 
 	// renew and save the certificate
+	// Server private key type must match the SignatureAlgorithm on the template.
 	var serverChain []*x509.Certificate
 
 	if serverKey == nil {
-		serverKey = utils.NewEd25519Key()
+		serverKey = utils.NewEcdsaKey()
 	}
 
 	if svc.provider != nil {

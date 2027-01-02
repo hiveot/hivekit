@@ -61,7 +61,7 @@ func Decode(value any, arg any) (err error) {
 func DecodeAsBool(value any) bool {
 	asBool, err := conv.Bool(value)
 	if err != nil {
-		slog.Warn("Can't convert value to a boolean", "value", value)
+		slog.Warn("DecodeAsBool: Can't convert value to a boolean", "value", value)
 	}
 	return asBool
 }
@@ -80,7 +80,7 @@ func DecodeAsTime(value string) (time.Time, error) {
 func DecodeAsInt(value any) int {
 	asInt, err := conv.Int(value)
 	if err != nil {
-		slog.Warn("Can't convert value to a integer", "value", value)
+		slog.Warn("DecodeAsInt: Can't convert value to a integer", "value", value)
 	}
 	return asInt
 }
@@ -130,7 +130,7 @@ func DecodeAsString(value any, maxlen int) string {
 func DecodeAsUint(value any) uint {
 	asUint, err := conv.Uint(value)
 	if err != nil {
-		slog.Warn("Can't convert value to a integer", "value", value)
+		slog.Warn("DecodeAsUint: Can't convert value to a integer", "value", value)
 	}
 	return asUint
 }
@@ -140,7 +140,7 @@ func DecodeAsUint(value any) uint {
 func DecodeAsNumber(value any) float32 {
 	asFloat32, err := conv.Float32(value)
 	if err != nil {
-		slog.Warn("Can't convert value to a float", "value", value)
+		slog.Warn("DecodeAsNumber: Can't convert value to a float", "value", value)
 	}
 	return asFloat32
 }

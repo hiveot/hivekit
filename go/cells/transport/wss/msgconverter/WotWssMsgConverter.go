@@ -465,7 +465,7 @@ func (svc *WotWssMsgEncoder) EncodeResponse(resp *msg.ResponseMessage) ([]byte, 
 		var hiveotActionStatusMap map[string]msg.ActionStatus
 		err = utils.Decode(resp.Output, &hiveotActionStatusMap)
 		if err != nil {
-			err = fmt.Errorf("Can't convert ResponseMessage map response to websocket actionstatus type. "+
+			err = fmt.Errorf("EncodeResponse: Can't convert ResponseMessage map response to websocket actionstatus type. "+
 				"Response does not contain ResponseMessage map. "+
 				"thingID='%s'; name='%s'; operation='%s'; Received '%s'; Error='%s'",
 				resp.ThingID, resp.Name, resp.Operation,
@@ -489,7 +489,7 @@ func (svc *WotWssMsgEncoder) EncodeResponse(resp *msg.ResponseMessage) ([]byte, 
 		var hiveotThingValueMap map[string]msg.ThingValue
 		err = utils.Decode(resp.Output, &hiveotThingValueMap)
 		if err != nil {
-			err = fmt.Errorf("Can't convert ReadProperties response. "+
+			err = fmt.Errorf("EncodeResponse: Can't convert ReadProperties response. "+
 				"Response does not contain ThingValue map. "+
 				"thingID='%s'; name='%s'; operation='%s'; Received '%s'; Error='%s'",
 				resp.ThingID, resp.Name, resp.Operation,

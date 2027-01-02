@@ -1,7 +1,7 @@
 package consumer
 
 import (
-	"fmt"
+	"log/slog"
 	"sync"
 
 	"github.com/hiveot/hivekit/go/api"
@@ -42,7 +42,7 @@ type ConsumedThing struct {
 	mux sync.RWMutex
 }
 
-// Return the action status of a thing.
+// Return the cached action status of a thing.
 // This returns nil if no action status is available.
 func (ct *ConsumedThing) GetActionStatus(name string) *msg.ActionStatus {
 	value, _ := ct.actionStatuses[name]
@@ -81,7 +81,7 @@ func (ct *ConsumedThing) GetDataSchema(
 	return schema, true
 }
 
-// Return the event value of a thing.
+// Return the cached event value of a thing.
 // This returns nil if no value is available.
 func (ct *ConsumedThing) GetEventValue(name string) *msg.ThingValue {
 	value, _ := ct.eventValues[name]
@@ -90,25 +90,30 @@ func (ct *ConsumedThing) GetEventValue(name string) *msg.ThingValue {
 
 // Return an interaction output for the given affordance type and name.
 //
-// The interaction output contains the affordance type and value. The value
-// is obtained from the cached values of received notifications.
+// The interaction output contains the affordance type, schema and value.
+// The value is obtained from the cached values of received notifications and will
+// be empty if no data has been received.
 //
-// This returns the interaction out and a flag if a value was found.
-// iout is nil if no affordance exists with that name.
+// This always returns an interaction output.
+// This returns an empty schema if the affordance doesn't exist, or if the affordance
+// doesn't have an output schema, eg some events or actions.
 func (ct *ConsumedThing) GetIOutput(
 	affType msg.AffordanceType, name string) *InteractionOutput {
 
-	// FIXME: cache interaction output instances and replace them when
-	// a value from a notification is received. (iout is are immutable)
+	var rawData any
+	var timestamp string
 	tv := ct.GetValue(affType, name)
-	if tv == nil {
-		return nil
+	if tv != nil {
+		rawData = tv.Raw
+		timestamp = tv.Timestamp
+	} else {
+		slog.Warn("GetIOutput: value not found", "thingID", ct.tdoc.ID, "name", name)
 	}
-	iout := NewInteractionOutput(ct.tdoc, affType, name, tv.Raw, tv.Timestamp)
+	iout := NewInteractionOutput(ct.tdoc, affType, name, rawData, timestamp)
 	return iout
 }
 
-// Return the property value of a thing
+// Return the cached property value of a thing
 func (ct *ConsumedThing) GetPropValue(name string) *msg.ThingValue {
 	value, _ := ct.propValues[name]
 	return value
@@ -135,7 +140,7 @@ func (ct *ConsumedThing) GetValue(
 		tv = ct.GetPropValue(name)
 	}
 	schema, _ := ct.GetDataSchema(affType, name)
-	if schema != nil {
+	if schema != nil && tv != nil {
 		tv.Unit = schema.Unit
 	}
 	return tv
@@ -172,6 +177,73 @@ func (ct *ConsumedThing) HandleNotification(notif *msg.NotificationMessage) {
 	}
 }
 
+// QueryAction attempts to update the action status from the exposed thing.
+//
+// This returns the action status if retrieved and updates the cached value.
+func (ct *ConsumedThing) QueryAction(name string) (value *msg.ActionStatus, err error) {
+
+	err = ct.Rpc(wot.OpQueryAction, ct.tdoc.ID, name, nil, &value)
+	if err == nil {
+		ct.actionStatuses[name] = value
+	}
+	// if value is empty then this action has not run before
+	return value, err
+}
+
+// Reload the properties and update the cached values
+func (ct *ConsumedThing) ReadAllActions() error {
+	as, err := ct.co.QueryAllActions(ct.tdoc.ID)
+	if err != nil {
+		return err
+	}
+	ct.mux.Lock()
+	defer ct.mux.Unlock()
+	for k, v := range as {
+		ct.actionStatuses[k] = &v
+	}
+	return nil
+}
+
+// Reload the events and update the cached values
+func (ct *ConsumedThing) ReadAllEvents() error {
+	events, err := ct.co.ReadAllEvents(ct.tdoc.ID)
+	if err != nil {
+		return err
+	}
+	ct.mux.Lock()
+	defer ct.mux.Unlock()
+	for k, v := range events {
+		ct.eventValues[k] = &v
+	}
+	return nil
+}
+
+// Reload the property values and update the cached values
+func (ct *ConsumedThing) ReadAllProperties() error {
+	props, err := ct.co.ReadAllProperties(ct.tdoc.ID)
+	if err != nil {
+		return err
+	}
+	ct.mux.Lock()
+	defer ct.mux.Unlock()
+	for k, v := range props {
+		ct.propValues[k] = &v
+	}
+	return nil
+}
+
+// Reload the properties, events and action status for the thing
+func (ct *ConsumedThing) Reload() error {
+	err := ct.ReadAllProperties()
+	if err == nil {
+		err = ct.ReadAllEvents()
+	}
+	if err == nil {
+		err = ct.ReadAllActions()
+	}
+	return err
+}
+
 // Stop the consumed thing and unsubscribe events and properties
 func (ct *ConsumedThing) Stop() {
 	if ct.co != nil {
@@ -193,9 +265,12 @@ func (ct *ConsumedThing) Stop() {
 // This subscribes to notification for the Thing.
 func NewConsumedThing(tdoc *wot.TD, co api.IConsumer) (*ConsumedThing, error) {
 	ct := &ConsumedThing{
-		HiveCellBase: *cells.NewHiveCellBase(tdoc.ID),
-		co:           co,
-		tdoc:         tdoc,
+		HiveCellBase:   *cells.NewHiveCellBase(tdoc.ID),
+		actionStatuses: make(map[string]*msg.ActionStatus),
+		co:             co,
+		eventValues:    make(map[string]*msg.ThingValue),
+		propValues:     make(map[string]*msg.ThingValue),
+		tdoc:           tdoc,
 	}
 	if co != nil {
 		co.Subscribe(tdoc.ID, "")
@@ -203,8 +278,10 @@ func NewConsumedThing(tdoc *wot.TD, co api.IConsumer) (*ConsumedThing, error) {
 
 		ct.SetRequestSink(co)
 		co.SetNotificationSink(ct, tdoc.ID)
+
+		ct.Reload()
 	}
 
 	// return ct
-	return ct, fmt.Errorf("not yet implemented")
+	return ct, nil
 }

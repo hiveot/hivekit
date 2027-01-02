@@ -231,8 +231,11 @@ func (svc *RouterServiceImpl) GetConnectURL(
 //
 // The default behavior is to forward the notification upstream to the notification sink,
 // if enabled.
-// overridden to simplify debugging
+// Overridden to simplify debugging
 func (svc *RouterServiceImpl) HandleNotification(notif *msg.NotificationMessage) {
+	if notif.SenderID == "" {
+		return
+	}
 	slog.Info("HandleNotification",
 		slog.String("senderID", notif.SenderID),
 		slog.String("affordance", string(notif.AffordanceType)),

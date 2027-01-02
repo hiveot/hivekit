@@ -103,6 +103,13 @@ func (tstate *ExposedThingState) GetProperty(name string) *msg.ThingValue {
 	return &val
 }
 
+// Update the action status after an action is handled
+func (tstate *ExposedThingState) SetActionStatus(name string, as msg.ActionStatus) {
+	tstate.mux.RLock()
+	defer tstate.mux.RUnlock()
+	tstate.actions[name] = as
+}
+
 // Update the emitted event value
 func (tstate *ExposedThingState) SetEvent(name string, value any) {
 	tstate.mux.Lock()

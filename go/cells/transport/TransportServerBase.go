@@ -113,9 +113,11 @@ func (srv *TransportServerBase) AddConnection(c api.IConnection) error {
 		ConnectionID: cid,
 	}
 	// publish a notification for those interested
-	senderID := srv.GetID()
-	thingID := senderID
-	notif := msg.NewNotificationMessage(senderID, msg.AffordanceTypeEvent, thingID,
+	// this should remain on the server and not be passed to any clients
+	thingID := srv.GetID()
+	// used by the digitwin service to indicate whether a device is reachable
+	// since senderID is empty, this is not forwarded to connected clients
+	notif := msg.NewNotificationMessage("", msg.AffordanceTypeEvent, thingID,
 		api.ClientConnectedEvent, connectionInfo)
 	srv.EmitNotification(notif)
 	return nil
@@ -370,9 +372,9 @@ func (srv *TransportServerBase) RemoveConnection(c api.IConnection) {
 		ClientID:     c.GetClientID(),
 		ConnectionID: c.GetConnectionID(),
 	}
-	senderID := srv.GetID()
-	thingID := senderID
-	notif := msg.NewNotificationMessage(senderID, msg.AffordanceTypeEvent, thingID,
+	thingID := srv.GetID()
+	// since senderID is empty, the notification is not forwarded to connected clients
+	notif := msg.NewNotificationMessage("", msg.AffordanceTypeEvent, thingID,
 		api.ClientDisconnectedEvent, connectionInfo)
 	srv.EmitNotification(notif)
 }

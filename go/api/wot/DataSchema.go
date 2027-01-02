@@ -133,24 +133,6 @@ func (ds *DataSchema) GetAtTypeString() string {
 	return ""
 }
 
-// UnitSymbol returns the symbol of the unit of this schema using the vocabulary unit map.
-// This currently just returns the unit because in hiveot thats the same thing.
-//
-// This returns:
-// * an empty string of the schema has no unit
-// * an international symbol for the unit if one is known
-// * the unit name if no symbol is defined in the vocab
-func (ds *DataSchema) UnitSymbol() string {
-	if ds.Unit == "" {
-		return ""
-	}
-	// unit, found := vocab.UnitClassesMap[ds.Unit]
-	// if !found {
-	return ds.Unit
-	// }
-	// return unit.Symbol
-}
-
 // SetEnumAsStrings sets the enum values as type string.
 // This is one of the most common use of enums so warrants its own type method.
 func (ds *DataSchema) SetEnumAsStrings(e []string) {

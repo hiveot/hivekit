@@ -10,7 +10,7 @@ import (
 	directory_service "github.com/hiveot/hivekit/go/cells/directory/service"
 	"github.com/hiveot/hivekit/go/cells/discovery"
 	discovery_client "github.com/hiveot/hivekit/go/cells/discovery/client"
-	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/server"
+	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/service"
 	"github.com/hiveot/hivekit/go/testenv"
 	"github.com/hiveot/hivekit/go/utils"
 

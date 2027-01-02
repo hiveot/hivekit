@@ -245,8 +245,8 @@ func (svc *LauncherServiceImpl) _startPlugin(pluginID string, args ...string) (p
 		slog.Info("Plugin '"+pluginID+"' startup succeeded", "cpu", pluginInfo.Cpu)
 	}
 	svc.mux.Lock()
+	defer svc.mux.Unlock()
 	svc.plugins[pluginID] = pluginInfo
-	svc.mux.Unlock()
 	return pluginInfo, err
 }
 

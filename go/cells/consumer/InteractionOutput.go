@@ -2,6 +2,7 @@ package consumer
 
 import (
 	"fmt"
+	"log/slog"
 
 	"github.com/hiveot/hivekit/go/api/msg"
 	"github.com/hiveot/hivekit/go/api/wot"
@@ -13,16 +14,12 @@ type InteractionOutputMap map[string]*InteractionOutput
 // NoValue contains the empty interaction output
 // Intended to use when an instance is needed but not known.
 // This should be treated as immutable and can be compared using pointers.
-var noValue = &InteractionOutput{Schema: wot.NoSchema()}
+var noValue = &InteractionOutput{Schema: *wot.NoSchema()}
 
 func NoValue() *InteractionOutput { return noValue }
 
-// InteractionOutput contains the schema and value returned from WoT Interactions.
-// Use NewInteractionOutput to initialize
-//
-// TODO: this seems like a whole lot of processing just to get a value...
-// might want to do some performance and resource benchmarking. What is the cost
-// and efficiency of using this io in an application vs getting raw data from a server?
+// InteractionOutput contains the definition and instance value from WoT Interactions.
+// Use NewInteractionOutput to initialize.
 type InteractionOutput struct {
 	// ID of the interaction output in a format that is internally used to identify
 	// properties, events and actions: {affordanceType}/{ThingID}/{Name}
@@ -38,11 +35,10 @@ type InteractionOutput struct {
 
 	// Schema describing the data from property, event or action affordance
 	// This is an empty schema without type, if none is known
-	Schema *wot.DataSchema
+	Schema wot.DataSchema
 
-	// decoded data in its native format as described by the schema
-	// eg string, int, array, object
-	Value msg.ThingValue
+	// Raw value in its native format as described by the schema
+	Raw any
 
 	// RFC822 timestamp this was last updated.
 	// Use utils.FormatDateTime(Timestamp,format) to format.
@@ -71,23 +67,50 @@ func (iout *InteractionOutput) Substr(data any, maxLen int) string {
 	return text
 }
 
-// ToString returns the value and unit as text for presentation purposes
+// ToBool returns the value as boolean.
+func (iout *InteractionOutput) ToBool() bool {
+	value := utils.DecodeAsBool(iout.Raw)
+	return value
+}
+
+// ToInt returns the value as integer.
+func (iout *InteractionOutput) ToInt() int {
+	value := utils.DecodeAsInt(iout.Raw)
+	return value
+}
+
+// ToNumber returns the value as float32.
+func (iout *InteractionOutput) ToNumber() float32 {
+	value := utils.DecodeAsNumber(iout.Raw)
+	return value
+}
+
+// ToPrint returns the value as printable string with a unit if applicable.
 // This includes the unit symbol if schema has it defined.
-func (iout *InteractionOutput) ToString() string {
-	text := iout.Value.Text()
+func (iout *InteractionOutput) ToPrint() string {
+	text := utils.DecodeAsString(iout.Raw, 0)
 	if iout.Schema.Unit != "" {
-		text = text + " " + iout.UnitSymbol()
+		text = text + " " + iout.Unit()
 	}
 	return text
 }
 
-// UnitSymbol returns the symbol of the unit of this schema using the vocabulary unit map
-func (iout *InteractionOutput) UnitSymbol() string {
-	return iout.Schema.UnitSymbol()
+// ToString returns the value as a string for presentation purposes
+func (iout *InteractionOutput) ToString() string {
+	text := utils.DecodeAsString(iout.Raw, 0)
+	return text
+}
+
+// Unit returns the symbol of the unit of this schema using the vocabulary unit map
+func (iout *InteractionOutput) Unit() string {
+	return iout.Schema.Unit
 }
 
 // NewInteractionOutput creates a new immutable interaction output from the
 // affordance type and raw value.
+//
+// Note that some actions and events do not have output data. In that case
+// this returns nil. The caller must handle this appropriately.
 //
 //	tdoc is the TD of the Thing whose output is requested.
 //	affType is one of AffordanceTypeAction, event or property
@@ -95,10 +118,10 @@ func (iout *InteractionOutput) UnitSymbol() string {
 //	raw is the raw data
 //	updated is the timestamp the data is last updated
 //
-// This returns nil if the affordance with the name is unknown.
-func NewInteractionOutput(tdoc *wot.TD,
-	affType msg.AffordanceType, name string,
-	raw any, updated string) *InteractionOutput {
+// If the affordance doesn't exist in the TD the schema will be empty
+func NewInteractionOutput(
+	tdoc *wot.TD, affType msg.AffordanceType, name string, raw any, updated string) (
+	iout *InteractionOutput) {
 
 	var schema *wot.DataSchema
 	var title string
@@ -107,7 +130,7 @@ func NewInteractionOutput(tdoc *wot.TD,
 	case msg.AffordanceTypeAction:
 		aff, found := tdoc.Actions[name]
 		if !found {
-			// fall back to properties that contain the action output
+			// action without output
 			break
 		}
 		title = aff.Title
@@ -128,28 +151,34 @@ func NewInteractionOutput(tdoc *wot.TD,
 		schema = &aff.DataSchema
 	}
 	if schema == nil {
-		return nil
-		// schema = &wot.DataSchema{
-		// 	Title: "NewInteractionOutput: tdi has no " + string(affType) + " output schema: " + name,
-		// }
-		// schema.ReadOnly = true // default unless proven otherwise
-		// raw = ""
+		// the affordance has no output data
+		// this can happen with actions
+		err := fmt.Errorf(
+			"affordance '%s' with name '%s' not found in thing '%s'",
+			affType, name, tdoc.ID)
+		slog.Warn(err.Error())
+
+		schema = &wot.DataSchema{
+			Title:       string(affType),
+			Description: "TD has no " + string(affType) + " output schema: " + name,
+			ReadOnly:    true,
+		}
 	}
 	if title == "" {
 		title = schema.Title
 	}
-	io := &InteractionOutput{
+	iout = &InteractionOutput{
 		ID:             fmt.Sprintf("%s/%s/%s", affType, tdoc.ID, name),
 		AffordanceType: affType,
 		ThingID:        tdoc.ID,
 		Name:           name,
 		Title:          title,
 		Timestamp:      updated,
-		Schema:         schema,
-		Value:          *msg.NewThingValue(raw, "", schema.Unit),
+		Schema:         *schema,
+		Raw:            raw,
 	}
 
-	return io
+	return iout
 }
 
 // func NewInteractionOutputFromValueList(
@@ -176,11 +205,9 @@ func NewInteractionOutput(tdoc *wot.TD,
 // Intended for use when a property, event or action status update is received via
 // a notification.
 //
-// See also the digitwin Values Service, which provides a ThingValue result that
-// includes metadata such as a timestamp when it was last updated and who updated it.
-//
-//	tm contains the received ThingMessage data
-//	tdi is the associated thing description
+//	tdoc is the TD of the thing containing the action schema
+//	name is the action name
+//	as is the action status. nil if no action data is available
 func NewInteractionOutputFromNotification(
 	tdoc *wot.TD, notif *msg.NotificationMessage) *InteractionOutput {
 
@@ -195,12 +222,21 @@ func NewInteractionOutputFromNotification(
 // If no td is available, this value conversion will still be usable but it won't
 // contain any schema information.
 //
-//	tm contains the received ThingMessage data
-//	tdi is the associated thing description
+//	tdoc is the TD of the thing containing the action schema
+//	name is the action name
+//	as is the action status. nil if no action data is available
 func NewInteractionOutputFromActionStatus(
-	tdoc *wot.TD, name string, as msg.ActionStatus) *InteractionOutput {
-
-	iout := NewInteractionOutput(tdoc, msg.AffordanceTypeAction, name, as.Output, as.TimeUpdated)
-	iout.SenderID = as.SenderID
+	tdoc *wot.TD, name string, as *msg.ActionStatus) *InteractionOutput {
+	var output any
+	var updated string
+	var senderID string
+	if as != nil {
+		output = as.Output
+		updated = as.TimeUpdated
+		senderID = as.SenderID
+	}
+	iout := NewInteractionOutput(
+		tdoc, msg.AffordanceTypeAction, name, output, updated)
+	iout.SenderID = senderID
 	return iout
 }

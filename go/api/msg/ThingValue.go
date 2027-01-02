@@ -7,6 +7,7 @@ import (
 	"github.com/hiveot/hivekit/go/utils"
 )
 
+// [Deprecated - is this really needed? why not use NotificationMessage or InteractionOutput]
 // Thing values for reading properties and events from Things.
 //
 // Timestamp availability depends on the underlying transport protocol.
@@ -62,7 +63,7 @@ func (v ThingValue) Map() map[string]interface{} {
 	o := make(map[string]interface{})
 	err := utils.DecodeAsObject(v.Raw, &o)
 	if err != nil {
-		slog.Error("Can't convert value to a map", "value", v.Raw)
+		slog.Error("ThingValue: Can't convert value to a map", "value", v.Raw)
 	}
 	return o
 }

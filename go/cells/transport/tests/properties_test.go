@@ -137,7 +137,7 @@ func TestObservePropertyByConsumer(t *testing.T) {
 // Thing publishes property updates to subscribers
 func TestPublishPropertyByThing(t *testing.T) {
 	slog.Warn(fmt.Sprintf("---Test: %s %s---\n", t.Name(), testProtocol))
-	var evVal atomic.Value
+	var propVal atomic.Value
 	var thingID = "thing1"
 	var propKey1 = "property1"
 	var propValue1 = "value1"
@@ -146,7 +146,7 @@ func TestPublishPropertyByThing(t *testing.T) {
 	co := consumer.NewConsumer("properties-test", func(msg *msg.NotificationMessage) {
 		// the server receives all notifications, we only want matching thingID
 		if msg.ThingID == thingID {
-			evVal.Store(msg.Data.(string))
+			propVal.Store(msg.Data.(string))
 		}
 	}, nil)
 
@@ -161,10 +161,11 @@ func TestPublishPropertyByThing(t *testing.T) {
 
 	// 3. device publishes a property update to subscribers
 	device1.PubThingProperty(thingID, propKey1, propValue1)
-	time.Sleep(time.Millisecond) // time to take effect
+	// todo: wait until received or timeout instead of 10msec
+	time.Sleep(time.Millisecond * 10) // time to take effect
 
 	// property received by server
-	rxMsg2 := evVal.Load()
+	rxMsg2 := propVal.Load()
 	require.NotNil(t, rxMsg2)
 	assert.Equal(t, propValue1, rxMsg2)
 }

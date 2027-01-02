@@ -13,7 +13,7 @@ import (
 	"github.com/hiveot/hivekit/go/cells/directory"
 	directory_service "github.com/hiveot/hivekit/go/cells/directory/service"
 	"github.com/hiveot/hivekit/go/cells/discovery"
-	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/server"
+	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/service"
 	"github.com/hiveot/hivekit/go/cells/history"
 	history_service "github.com/hiveot/hivekit/go/cells/history/service"
 	"github.com/hiveot/hivekit/go/cells/logging"

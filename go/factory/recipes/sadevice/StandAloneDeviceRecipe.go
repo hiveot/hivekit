@@ -7,7 +7,7 @@ import (
 	"github.com/hiveot/hivekit/go/cells/certs"
 	certs_service "github.com/hiveot/hivekit/go/cells/certs/service"
 	"github.com/hiveot/hivekit/go/cells/discovery"
-	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/server"
+	discovery_server "github.com/hiveot/hivekit/go/cells/discovery/service"
 	"github.com/hiveot/hivekit/go/cells/transport/tlsserver"
 	"github.com/hiveot/hivekit/go/cells/transport/wss"
 	wss_server "github.com/hiveot/hivekit/go/cells/transport/wss/server"

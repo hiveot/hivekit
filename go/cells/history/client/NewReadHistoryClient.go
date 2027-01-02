@@ -176,7 +176,8 @@ func NewReadHistoryClient(linkTo api.IHiveCell) *ReadHistoryClient {
 	// how to determine the thingID of the history service?
 	// For now we use the well-known IDs. In future this needs discovery
 	histCl := &ReadHistoryClient{
-		histThingID: history.HistoryServiceCellType,
+		HiveCellBase: *cells.NewHiveCellBase("readHistoryClient"),
+		histThingID:  history.HistoryServiceCellType,
 	}
 	if linkTo != nil {
 		histCl.SetRequestSink(linkTo)

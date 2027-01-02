@@ -166,10 +166,10 @@ func (eThing *ExposedThing) HandleReadRequests(req *msg.RequestMessage, replyTo 
 		output = eThing.state.GetMultipleProperties(names)
 
 	case wot.OpQueryAction:
-
 		actionStatus := eThing.state.GetActionStatus(req.Name)
 		if actionStatus == nil {
-			err = fmt.Errorf("Unknown action: %s", req.Name)
+			// it is not an error if the action exists without data
+			// err = fmt.Errorf("Unknown action: %s", req.Name)
 		}
 		output = actionStatus
 	case wot.OpQueryAllActions:
@@ -215,6 +215,12 @@ func (eThing *ExposedThing) HandleRequest(req *msg.RequestMessage, replyTo msg.R
 	if err != nil {
 		// anything other than read requests is not handled here
 		err = eThing.ForwardRequest(req, replyTo)
+	}
+	if err != nil {
+		slog.Warn("HandleRequest: failed",
+			"cellID", eThing.GetID(),
+			"thingID", req.ThingID, "op", req.Operation, "name", req.Name,
+			"err", err.Error())
 	}
 	return err
 }

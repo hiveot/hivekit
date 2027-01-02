@@ -300,8 +300,11 @@ func (base *ServerConnectionBase) OnResponse(resp *msg.ResponseMessage) (err err
 }
 
 // SendNotification encodes the notifications and passes it to sendRaw
+// The notification is ignored if it has no valid senderID.
 func (base *ServerConnectionBase) SendNotification(notif *msg.NotificationMessage) {
-
+	if notif.SenderID == "" {
+		return
+	}
 	if base.HasSubscription(notif) {
 		slog.Info("SendNotification",
 			slog.String("cid", base.GetConnectionID()),

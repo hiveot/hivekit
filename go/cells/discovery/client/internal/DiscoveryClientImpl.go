@@ -3,6 +3,7 @@ package internal
 import (
 	"crypto/x509"
 	"log/slog"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -323,10 +324,31 @@ func NewDiscoveryClientImpl(
 		}
 	}
 
-	// If no directory is provided but discoOnStart is set, then go look for one.
+	// try to identify the directory from the server URL using the well-known path
+	if dirTD == nil && env.ServerURL != "" {
+		// crude method, use the well-known path
+		parts, err := url.Parse(env.ServerURL)
+		if err == nil {
+			// hiveot directories use the well-known path
+			parts.Scheme = api.WotHttpBasicScheme
+			parts.Path = discovery.WellKnownHttpPath
+			possibleTDDURL := parts.String()
+			dirTD, _, err = LoadTD(possibleTDDURL, cl.rootCAs)
+
+			if err == nil {
+				slog.Info("NewDiscoveryClientImpl. Directory TD downloaded successfully",
+					"dirURL", env.TDDURL, "thingID", dirTD.ID)
+				env.TDDURL = possibleTDDURL
+				env.SetDirTD(dirTD)
+			}
+		}
+	}
+
+	// If no directory is found but discoOnStart is set, then go look for one.
 	if dirTD == nil && discoOnStart {
-		// FIXME: if multiple directories are found, the first one is used, even if
+		// TODO: if multiple directories are found, the first one is used, even if
 		// it belongs to a different server.
+		//
 		// Instead, if a server URL is set, it should prefer the directory running on that
 		// server.
 		dirTD = cl.DiscoverFirstTD("", discovery.DISCO_TYPE_DIRECTORY, time.Second)
